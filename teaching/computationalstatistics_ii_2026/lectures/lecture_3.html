@@ -100,10 +100,11 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="lecture_3_files/libs/revealjs/dist/theme/quarto-55626cf7735db597a861958ba46731cf.css">
+  <link rel="stylesheet" href="lecture_3_files/libs/revealjs/dist/theme/quarto-57d766e3848066b60af8f43b0c976484.css">
   <link href="lecture_3_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="lecture_3_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="lecture_3_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="lecture_3_files/libs/revealjs/plugin/uv-whiteboards/whiteboards.css" rel="stylesheet">
   <link href="lecture_3_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
   <style type="text/css">
     .reveal div.sourceCode {
@@ -194,6 +195,8 @@
   </style>
   <script type="module" src="lecture_3_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
   <link href="lecture_3_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+  <script type="application/json" id="uv-whiteboards-data">{"boards":[],"lang":"en-GB"}</script>
+  <meta name="uv-presentation-mode" content="clean">
       <style type="text/css">
       .ps-root .ps-algorithm {
         border-top: 2px solid;
@@ -242,10 +245,9 @@
 <h2 id="toc-title">Table of contents</h2>
 <ul>
 <li><a href="#/kernels-and-feature-geometry" id="/toc-kernels-and-feature-geometry">1. Kernels and feature geometry</a></li>
-<li><a href="#/rkhs-evaluation-and-smoothness" id="/toc-rkhs-evaluation-and-smoothness">2. RKHS: evaluation and smoothness</a></li>
+<li><a href="#/slide-bf49d03c0f8c4ef5" id="/toc-slide-bf49d03c0f8c4ef5">2. RKHS: evaluation and smoothness</a></li>
 <li><a href="#/representer-theorem-and-kernel-regression" id="/toc-representer-theorem-and-kernel-regression">3. Representer theorem and kernel regression</a></li>
-<li><a href="#/spectra-statistical-error-and-approximation" id="/toc-spectra-statistical-error-and-approximation">4. Spectra, statistical error and approximation</a></li>
-<li><a href="#/gaussian-process-regression" id="/toc-gaussian-process-regression">5. Gaussian process regression</a></li>
+<li><a href="#/gaussian-process-regression" id="/toc-gaussian-process-regression">4. Gaussian process regression</a></li>
 <li><a href="#/optional-material" id="/toc-optional-material">Optional material</a></li>
 <li><a href="#/exercise-list-section" id="/toc-exercise-list-section">Exercise list</a></li>
 </ul>
@@ -274,11 +276,11 @@ All Python is run separately; the interactive example uses browser JavaScript.
 -->
 </section>
 <section>
-<section id="kernels-and-feature-geometry" class="title-slide slide level1 center" data-section-time="40">
+<section id="kernels-and-feature-geometry" class="title-slide slide level1 center">
 <h1>1. Kernels and feature geometry</h1>
 
 </section>
-<section id="from-learned-features-to-fixed-feature-spaces" class="slide level2">
+<section id="slide-5a14cc9c59574e9f" class="slide level2">
 <h2>From learned features to fixed feature spaces</h2>
 <p>Recall the neural-network score <span class="math inline">\(s_\theta(x)=c+v^\top h_\vartheta(x)\)</span>.</p>
 <table class="caption-top">
@@ -323,7 +325,7 @@ All Python is run separately; the interactive example uses browser JavaScript.
 <li><strong>Aim:</strong> understand what the kernel assumes about functions, and how regularisation uses those assumptions.</li>
 </ul>
 </section>
-<section id="feature-regression-only-needs-certain-inner-products" class="slide level2">
+<section id="slide-a3fe8ceab43b4b57" class="slide level2">
 <h2>Feature regression only needs certain inner products</h2>
 <p>For a fixed map <span class="math inline">\(\phi:\X\to\R^m\)</span>, let <span class="math inline">\(\Phi_{ij}=\phi_j(x_i)\)</span>.</p>
 <div class="eqbox">
@@ -342,21 +344,8 @@ Feature ridge regression
 (\Phi\Phi^\top+n\lambda I_n)\alpha=y.\]</span></p>
 </div>
 <p>Prediction uses only <span class="math inline">\(K(x,z)=\phi(x)^\top\phi(z)\)</span>.</p>
-<aside class="notes">
-<p>Verify the statement by multiplying Phi^T alpha by the primal normal-equation matrix. Both regularised matrices are positive definite. With row vectors phi(x_i)^T in Phi, Phi Phi^T is n by n, whereas Phi^T Phi is m by m. No intercept is included here; it is treated separately in the appendix.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="what-is-a-kernel" class="slide level2">
+<section id="slide-afc121f1e9784eb5" class="slide level2">
 <h2>What is a kernel?</h2>
 <div id="def-kernel" class="theorem definition">
 <p><span class="theorem-title"><strong>Definition 1 (Positive semidefinite kernel)</strong></span> A function <span class="math inline">\(K:\X\times\X\to\R\)</span> is a kernel if it is <strong>symmetric</strong> and</p>
@@ -386,19 +375,6 @@ Feature ridge regression
 <li>A valid kernel necessarily satisfies <span class="math inline">\(|K(x,z)|^2\leq K(x,x)K(z,z)\)</span>.</li>
 <li>Checking a few Gram matrices can <span class="red">disprove</span> validity; it does not establish validity on an entire domain.</li>
 </ul>
-<aside class="notes">
-<p>The inequality follows from the determinant of the 2 by 2 positive semidefinite Gram matrix. Later it also follows from Cauchy–Schwarz in the RKHS.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="examples-and-the-assumptions-they-encode" class="slide level2">
 <h2>Examples and the assumptions they encode</h2>
@@ -458,19 +434,6 @@ Feature ridge regression
 </ol>
 </div>
 <p><strong>Why?</strong> Gram matrices use sums, entrywise products, or <span class="math inline">\(DGD\)</span>; alternatively, construct feature maps.</p>
-<aside class="notes">
-<p>For the product, cite the Schur product theorem or use tensor-product features. For finite-dimensional features, coordinates are phi_j(x) psi_k(x). For a pointwise limit, every finite quadratic form is a limit of nonnegative numbers. Here ‘finite’ means the limiting values are real, not infinity. The coefficients in a positive combination must be nonnegative; h itself need not be.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="exercise-prove-the-kernel-algebra" class="slide level2">
 <h2>Exercise: prove the kernel algebra</h2>
@@ -481,19 +444,6 @@ Feature ridge regression
 <li>For the pointwise limit, justify passing the limit through a finite quadratic form.</li>
 </ul>
 </div>
-<aside class="notes">
-<p>Allow about 5 minutes for selected properties; leave the others for independent work. Symmetry holds in all six cases. Sum and scaling preserve nonnegative quadratic forms. For the product, let v_i have coordinates B_{ip}C_{iq}; then v_i^T v_j=(G_1)<em>{ij}(G_2)</em>{ij}, so the new Gram matrix is positive semidefinite. Multiplication by h gives D G_1 D with D_{ii}=h(x_i). Composition uses the Gram matrix at the transformed inputs T(u_i). For a pointwise limit, fix arbitrary n, inputs and coefficients: the finite sum converges to the limiting quadratic form, which is nonnegative because every quadratic form in the sequence is nonnegative.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="exercise-validity-of-the-gaussian-kernel" class="slide level2">
 <h2>Exercise: validity of the Gaussian kernel</h2>
@@ -504,22 +454,8 @@ Feature ridge regression
 <p>is a kernel, using the closure properties in <a href="#/prp-kernel-algebra" class="quarto-xref">Proposition&nbsp;2</a>.</p>
 <p><strong>Hint:</strong> expand <span class="math inline">\(\|x-z\|_2^2\)</span> and use the power series of the exponential.</p>
 </div>
-<aside class="notes">
-<p>For each M, the partial sum <span class="math display">\[\sum_{r=0}^{M}\frac{(x^\top z)^r}{r!\ell^{2r}}\]</span> is a kernel by the sum, scaling and product properties, starting from the linear kernel and the constant kernel 1. Its finite pointwise limit is <span class="math inline">\(e^{x^\top z/\ell^2}\)</span>. Finally, write <span class="math display">\[K_\ell(x,z)=e^{-\|x\|^2/(2\ell^2)}
-e^{x^\top z/\ell^2}e^{-\|z\|^2/(2\ell^2)}\]</span> and apply multiplication by a function with <span class="math inline">\(h(x)=e^{-\|x\|^2/(2\ell^2)}\)</span>. This avoids constructing an infinite feature vector explicitly.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="an-explicit-feature-map" class="slide level2">
+<section id="slide-a242e7cf7f104014" class="slide level2">
 <h2>An explicit feature map</h2>
 <p>For <span class="math inline">\(x,z\in\R\)</span>,</p>
 <div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
@@ -541,22 +477,9 @@ Function values do not determine regularisation by themselves
 </div>
 <p>The same set of polynomials can carry different norms. The kernel records that choice of geometry.</p>
 </div>
-<aside class="notes">
-<p>The feature vectors span R^3 on the domain R, so their coefficient representation is unique.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section></section>
 <section>
-<section id="rkhs-evaluation-and-smoothness" class="title-slide slide level1 center" data-section-time="100">
+<section id="slide-bf49d03c0f8c4ef5" class="title-slide slide level1 center">
 <h1>2. RKHS: evaluation and smoothness</h1>
 
 </section>
@@ -626,19 +549,6 @@ Subspace
 </ol>
 <p>Which of these sets could serve as a vector space of predictors without changing its defining constraint?</p>
 </div>
-<aside class="notes">
-<p>Allow about 5 minutes for selected parts. S0 and S2 are subspaces by linearity of evaluation and integration. S1 does not contain zero, and adding two members gives value two at zero. Exact degree two excludes zero; adding t^2 and -t^2 also disproves closure. Contrast with degree at most two. The constraints f(0)=0 and integral f=0 are homogeneous; f(0)=1 is affine.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="an-inner-product-adds-geometry" class="slide level2">
 <h2>An inner product adds geometry</h2>
@@ -656,19 +566,6 @@ Subspace
 <li>On <span class="math inline">\(C[0,1]\)</span>: <span class="math inline">\(\langle f,g\rangle=\int_0^1 f(t)g(t)\,dt\)</span>.</li>
 </ul>
 <p>The last condition distinguishes an <span class="blue">inner product</span> from a merely positive semidefinite form.</p>
-<aside class="notes">
-<p>Symmetry and linearity in the first argument imply linearity in the second. For continuous f, integral f^2=0 forces f=0 everywhere: any nonzero value would, by continuity, give a neighbourhood with a strictly positive integral. For arbitrary measurable functions this argument fails at individual points; we return to equality almost everywhere when discussing L2.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="from-an-inner-product-to-a-norm" class="slide level2">
 <h2>From an inner product to a norm</h2>
@@ -690,19 +587,6 @@ Cauchy–Schwarz inequality
 </div>
 </div>
 <p>For the integral inner product, <span class="math inline">\(\|f\|_2=(\int_0^1|f(t)|^2\,dt)^{1/2}\)</span>.</p>
-<aside class="notes">
-<p>For v nonzero, expand ||u-tv||^2&gt;=0 and minimise over the real scalar t to obtain Cauchy–Schwarz. Then expand ||u+v||^2 and apply this inequality to obtain the triangle inequality. This establishes the norm properties; do not assume them solely from positive definiteness.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="exercise-does-a-derivative-define-an-inner-product" class="slide level2">
 <h2>Exercise: does a derivative define an inner product?</h2>
@@ -714,19 +598,6 @@ Cauchy–Schwarz inequality
 <li>Prove that <span class="math inline">\(\widetilde B(f,g)=f(0)g(0)+B(f,g)\)</span> is an inner product on all of <span class="math inline">\(C^1[0,1]\)</span>.</li>
 </ol>
 </div>
-<aside class="notes">
-<p>Allow about 5 minutes for parts 1–2; part 3 can be independent work. Nonzero constant functions have B(f,f)=0, so positive definiteness fails on C1. If integral (f’)^2=0, continuity gives f’=0, so f is constant; the anchored condition forces that constant to be zero. In the third part, both nonnegative terms must vanish, again forcing f=0. These statements establish inner products, not completeness. The anchored C1 space will later be enlarged to absolutely continuous functions with L2 derivatives.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 <!-- Suggested start of session 2: the preceding foundations finish session 1. -->
 </section>
 <section id="a-metric-measures-distance" class="slide level2">
@@ -794,19 +665,6 @@ Compare the two conditions
 <li>Prove that <span class="math inline">\(s_{2m}-s_m\geq1/2\)</span>, and deduce directly from the definition that <span class="math inline">\((s_m)\)</span> is not Cauchy.</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 5 minutes. For part 1 take N such that d(u_m,u)&lt;epsilon/2 for all m&gt;=N, and bound d(u_m,u_k) by the sum of distances to u. For the harmonic partial sums each of the m summands from m+1 to 2m is at least 1/(2m). Taking epsilon=1/2 in the strict Cauchy inequality disproves the condition for every N. A proof that the harmonic series diverges is not needed; the exercise checks the quantifiers themselves.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="completeness-is-a-property-of-the-metric-space" class="slide level2">
 <h2>Completeness is a property of the metric space</h2>
@@ -825,7 +683,7 @@ A familiar complete space
 <p><span class="math inline">\(\R\)</span> with <span class="math inline">\(d(x,y)=|x-y|\)</span> is complete. More generally, <span class="math inline">\(\R^d\)</span> with Euclidean distance is complete.</p>
 </div>
 </section>
-<section id="a-cauchy-sequence-can-have-a-missing-limit" class="slide level2">
+<section id="slide-4e2f1380128447c8" class="slide level2">
 <h2>A Cauchy sequence can have a missing limit</h2>
 <p>In <span class="math inline">\(M=(0,1)\)</span> with the usual distance, let <span class="math inline">\(u_m=1/(m+1)\)</span>, <span class="math inline">\(m\geq1\)</span>.</p>
 <div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
@@ -842,7 +700,7 @@ A familiar complete space
 </div>
 <p>Since <span class="math inline">\(0\notin(0,1)\)</span>, this space is <span class="red">not complete</span>. The sequence has no alternative limit inside <span class="math inline">\((0,1)\)</span>, since metric limits are unique.</p>
 </section>
-<section id="exercise-completeness-of-a-function-space" class="slide level2">
+<section id="slide-f6da9fc83817420b" class="slide level2">
 <h2>Exercise: completeness of a function space</h2>
 <div id="exr-kernel-polynomial-completeness" class="block-styled block-style-5 theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 6 (A limit outside the polynomial space)</strong></span> Let <span class="math inline">\(\mathcal P\)</span> contain all real polynomials on <span class="math inline">\([0,1]\)</span>, with <span class="math inline">\(d_2(p,q)=(\int_0^1|p-q|^2)^{1/2}\)</span>. Set <span class="math inline">\(p_m(t)=\sum_{j=0}^m(t/2)^j\)</span>.</p>
@@ -852,19 +710,6 @@ A familiar complete space
 <li>Explain why no polynomial can be its <span class="math inline">\(d_2\)</span> limit. Conclude that <span class="math inline">\((\mathcal P,d_2)\)</span> is not complete.</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 6 minutes for selected parts; finish independently if necessary. Bound the geometric tail by sum_{j=m+1}^infinity 2<sup>{-j}=2</sup>{-m}. The integral norm is at most the uniform norm because the interval has length one. The same bound gives uniform and d2 convergence to f. If a polynomial p equalled f throughout [0,1], the polynomial (1-t/2)p(t)-1 would vanish on an interval and hence identically, which is impossible at t=2. If p_m converged to a polynomial p in d2, the triangle inequality would give d2(p,f)=0. The continuous function p-f would then be zero everywhere, giving the contradiction above. This is an inner-product space that lacks completeness, despite allowing polynomials of arbitrarily high degree.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="now-a-hilbert-space" class="slide level2">
 <h2>Now: a Hilbert space</h2>
@@ -900,19 +745,6 @@ The three ingredients
 <li>Discontinuous functions can also belong: for example, <span class="math inline">\(f(t)=\mathbf1_{[1/2,1]}(t)\)</span>.</li>
 <li>A Cauchy sequence in this norm has an <span class="math inline">\(L^2\)</span> limit, which need not be continuous.</li>
 </ul>
-<aside class="notes">
-<p>Keep this introduction informal, as requested; leave the measure-theoretic details to oral explanation. Strictly, functions are measurable and are identified when they agree almost everywhere, so the integral form is positive definite on the resulting space. Do not introduce equivalence classes on the student slide. State completeness without proving it. The polynomial example illustrates why restricting to a smaller function space may lose completeness, even with the same integral norm.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="the-hilbert-space-toolkit" class="slide level2">
 <h2>The Hilbert-space toolkit</h2>
@@ -922,19 +754,6 @@ The three ingredients
 <li><strong>Riesz representation:</strong> every bounded linear functional <span class="math inline">\(L:\H\to\R\)</span> has a unique representer <span class="math inline">\(h_L\in\H\)</span> such that <span class="math inline">\(L(f)=\ip f{h_L}\)</span>.</li>
 </ol>
 <p>A subspace is <strong>closed</strong> if it contains the limits of its convergent sequences. Finite-dimensional subspaces are always closed.</p>
-<aside class="notes">
-<p>These are stated as tools, not presumed prerequisites. A linear functional is a linear map from H to R; boundedness means |L(f)|&lt;=C||f|| for a fixed finite C and every f.&nbsp;This is equivalent to continuity for a linear map. Projection comes from minimising distance to S; the parallelogram identity makes a minimising sequence Cauchy. Riesz can be motivated by projecting onto the orthogonal complement of ker L. No general functional-analysis proof is needed in this course. A pre-Hilbert space alone does not provide these tools.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="an-integral-norm-does-not-control-a-point-value" class="slide level2">
 <h2>An integral norm does not control a point value</h2>
@@ -958,19 +777,6 @@ The three ingredients
 </div>
 </div></div>
 <p>An integral norm can make two functions close while their values at a chosen input remain far apart. An RKHS will require <span class="blue">stable pointwise evaluation</span>.</p>
-<aside class="notes">
-<p>Separate the two issues: continuous functions with the integral norm give well-defined but unbounded evaluations; completing to L2 gives equivalence classes for which changing one value changes no element of L2. Do not claim C[0,1] with this norm is Hilbert.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="stable-evaluation-defines-an-rkhs" class="slide level2">
 <h2>Stable evaluation defines an RKHS</h2>
@@ -1002,19 +808,6 @@ Reproducing property
 |f(x)|\leq\hnorm f\sqrt{K(x,x)}.\]</span></p>
 </div>
 <p><strong>Why is <span class="math inline">\(K\)</span> a kernel?</strong> <span class="math inline">\(\sum_{i,j}a_ia_jK(x_i,x_j)=\hnorm{\sum_i a_iK_{x_i}}^2\geq0\)</span>.</p>
-<aside class="notes">
-<p>Cauchy–Schwarz gives the bound. For K_x nonzero equality is attained by f=K_x/||K_x||; when K_x=0 both operator and representer have norm zero. The notation K_x denotes a function of t, not a scalar.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="conversely-a-kernel-determines-an-rkhs" class="slide level2">
 <h2>Conversely: a kernel determines an RKHS</h2>
@@ -1027,19 +820,6 @@ Reproducing property
 <li><strong>Kernel trick:</strong> <span class="math inline">\(K(x,z)=\ip{\phi(x)}{\phi(z)}\)</span>.</li>
 <li>The full RKHS can be infinite-dimensional; a training set supplies only finitely many sections.</li>
 </ul>
-<aside class="notes">
-<p>Uniqueness is as a function space with its inner product, not just up to an unspecified dimension. Different feature realisations can contain unused orthogonal directions; the canonical RKHS is the closed span of its sections. Do not confuse the full space with the span at the observed training inputs.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="where-completeness-enters-the-construction" class="slide level2">
 <h2>Where completeness enters the construction</h2>
@@ -1056,19 +836,6 @@ Reproducing property
 <li>Complete this space. The bound makes each point value converge along Cauchy sequences.</li>
 </ol>
 <p>The completion is therefore still a space of <span class="blue">actual functions</span>.</p>
-<aside class="notes">
-<p>One can begin with formal finite sums and quotient the null space. The semidefinite bilinear form satisfies Cauchy–Schwarz by the quadratic discriminant argument. A formal sum represents the zero function iff it has zero norm: the reverse implication uses ||f||^2=sum_i a_i f(x_i). In the completion, an element zero at every x is orthogonal to the dense span of all sections and hence is zero. This establishes that no additional nonzero completion elements have all evaluations zero. Uniqueness follows by the isometry on finite sums and density in any RKHS with this kernel.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="the-familiar-kernel-minst-specify-the-space-carefully" class="slide level2">
 <h2>The familiar kernel <span class="math inline">\(\min(s,t)\)</span>: specify the space carefully</h2>
@@ -1082,19 +849,6 @@ f(t)=\int_0^t u(r)\,dr\ \text{for some }u\in L^2[0,1]\right\},\]</span> with <sp
 <li><span class="math inline">\(\hnorm f^2=\int_0^1|f'(r)|^2\,dr\)</span> penalises variation.</li>
 <li>The boundary condition is essential: <span class="red">constants would otherwise have zero norm</span>.</li>
 </ul>
-<aside class="notes">
-<p>Explain absolute continuity through the integral representation rather than presuming a strong command of measure theory. A derivative exists almost everywhere and recovers f by integration. Merely requiring continuous f with an a.e. square-integrable derivative is insufficient: singular functions can have derivative zero a.e. without being constant. We deliberately avoid writing the more customary H_0^1 because it often imposes both endpoints.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="this-space-really-is-complete" class="slide level2">
 <h2>This space really is complete</h2>
@@ -1146,19 +900,6 @@ K(s,t)=\min(s,t).\]</span></p>
 <li>For an arbitrary RKHS, prove that <span class="math inline">\(\sup_x K(x,x)\leq\kappa^2\)</span> implies <span class="math inline">\(\|f\|_\infty\leq\kappa\hnorm f\)</span>. What convergence conclusion follows?</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 6 minutes, with the last part as follow-up if needed. The derivative is +m and -m on intervals of length 1/m, so ||g_m||_H^2=2m. For m=2 the endpoint values are zero as required. A bounded diagonal gives uniform convergence from norm convergence, even without a topology on X.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="exercise-the-least-variable-interpolant" class="slide level2">
 <h2>Exercise: the least variable interpolant</h2>
@@ -1171,22 +912,9 @@ K(s,t)=\min(s,t).\]</span></p>
 <li>Express it as <span class="math inline">\(\sum_i\alpha_i\min(x_i,t)\)</span> using the jumps of its slopes.</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 9 minutes, leave part 3 as follow-up if discussion runs long. Apply Cauchy–Schwarz to integral f’=Delta y; equality requires a constant derivative a.e. On the final interval zero derivative is optimal. Let m_i=(y_i-y_{i-1})/(x_i-x_{i-1}), m_{n+1}=0; alpha_i=m_i-m_{i+1}. The derivative of sum alpha_i min(x_i,t) on interval i is sum_{j&gt;=i}alpha_j=m_i. This also proves existence and uniqueness without quoting a representer theorem.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section></section>
 <section>
-<section id="representer-theorem-and-kernel-regression" class="title-slide slide level1 center" data-section-time="70">
+<section id="representer-theorem-and-kernel-regression" class="title-slide slide level1 center">
 <h1>3. Representer theorem and kernel regression</h1>
 
 </section>
@@ -1231,19 +959,6 @@ K(s,t)=\min(s,t).\]</span></p>
 <p>If <span class="math display">\[\min_{f\in\H}\{L(f(x_1),\ldots,f(x_n))+\Omega(\hnorm f)\}\]</span> has a minimiser, <strong>every minimiser</strong> belongs to <span class="math inline">\(S_n\)</span>. Therefore it has a representation <span class="math display">\[\widehat f(x)=\sum_{i=1}^n\alpha_iK(x_i,x).\]</span></p>
 </div>
 <p>The theorem gives a <strong>form</strong>, not by itself existence or uniqueness.</p>
-<aside class="notes">
-<p>Strict increase excludes any nonzero perpendicular component. If Omega is only nondecreasing, projecting a minimiser still produces a minimiser in S_n, but not every minimiser need lie there. No convexity of the loss is needed for this conditional statement. KRR existence and uniqueness are established below. The general result is discussed by Schölkopf, Herbrich and Smola (2001).</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="proof-remove-an-invisible-component" class="slide level2">
 <h2>Proof: remove an invisible component</h2>
@@ -1286,19 +1001,6 @@ Why one coefficient per observation?
 <li>The first-order equation is <span class="math inline">\(G\{(G+n\lambda I)\alpha-y\}=0\)</span>.</li>
 <li>If <span class="math inline">\(G\)</span> is singular, <strong>we cannot cancel <span class="math inline">\(G\)</span></strong>.</li>
 </ul>
-<aside class="notes">
-<p>The finite reduction is valid for the infimum even before existence is known: every f has a projection in S_n with no larger objective. The next slide constructs a minimiser of the convex quadratic, thereby proving existence over the whole RKHS. Gradient is (2/n)G(G alpha-y)+2 lambda G alpha. The n factor comes from using an average loss rather than a sum.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="a-solution-exists-even-when-the-gram-matrix-is-singular" class="slide level2">
 <h2>A solution exists even when the Gram matrix is singular</h2>
@@ -1327,23 +1029,10 @@ Why one coefficient per observation?
 <li>Their predictions agree on <strong>all inputs</strong>, not merely the training sample.</li>
 <li>At duplicate inputs the sections coincide, but singularity also occurs with finite feature maps.</li>
 </ul>
-<aside class="notes">
-<p>For the converse, a coefficient displacement delta has zero quadratic curvature iff ||G delta||^2/n+lambda delta^T G delta=0, which is equivalent to delta in ker G. The canonical alpha may itself contain a component in ker G, coming from y; this component defines the zero function. There is no claim that the canonical alpha is the Euclidean minimum-norm representation.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="compute-a-factorisation-then-solve" class="slide level2">
 <h2>Compute a factorisation, then solve</h2>
-<div class="pseudocode-container quarto-float" data-pseudocode-number="1" data-indent-size="1.2em" data-line-number-punc=":" data-caption-prefix="Algorithm" data-indent-lines="true" data-line-number="true" data-comment-delimiter="//" data-no-end="false">
+<div class="pseudocode-container quarto-float" data-pseudocode-number="1" data-no-end="false" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-indent-lines="true" data-line-number-punc=":" data-line-number="true" data-comment-delimiter="//">
 <div class="pseudocode">
 \begin{algorithm} \caption{Kernel ridge regression (average squared loss)} \begin{algorithmic} \Require n training pairs, kernel K, penalty λ &gt; 0 \State Construct the Gram matrix G and add nλ to its diagonal to obtain A. \State Compute the Cholesky factorisation A = LLᵀ. \State Solve Lu = y by forward substitution. \State Solve Lᵀα = u by backward substitution. \State At a new input x, compute the vector of kernels against the training inputs. \Return Its dot product with α \end{algorithmic} \end{algorithm}
 </div>
@@ -1353,19 +1042,6 @@ Why one coefficient per observation?
 <li>Prediction at <span class="math inline">\(m\)</span> new inputs: <span class="math inline">\(O(mn)\)</span> kernel evaluations and arithmetic.</li>
 <li><span class="red">Do not explicitly form the inverse</span>; use triangular solves.</li>
 </ul>
-<aside class="notes">
-<p>Cholesky is well-defined in exact arithmetic because lambda&gt;0. Very small lambda can still cause poor numerical conditioning. Adding ‘jitter’ changes the diagonal shift and should be reported; do not silently treat it as having no effect on the fitted model. For small finite feature dimension m, the primal m by m system may be cheaper than the dual n by n system.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="the-bandwidth-and-the-penalty-do-different-jobs" class="slide level2">
 <h2>The bandwidth and the penalty do different jobs</h2>
@@ -1375,21 +1051,8 @@ Why one coefficient per observation?
 <li><strong>Penalty <span class="math inline">\(\lambda\)</span>:</strong> controls the norm within the chosen RKHS.</li>
 <li>For <span class="math inline">\(c&gt;0\)</span>, replacing <span class="math inline">\(K\)</span> by <span class="math inline">\(cK\)</span> at fixed <span class="math inline">\(\lambda\)</span> gives the same fit as using <span class="math inline">\(K\)</span> with penalty <span class="math inline">\(\lambda/c\)</span>.</li>
 </ul>
-<aside class="notes">
-<p>The scaling identity follows from c k_x^T(cG+n lambda I)^-1 y =k_x<sup>T(G+n(lambda/c)I)</sup>-1 y. Do not compare numerical lambda values across different kernel amplitudes without accounting for their scale.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="explore-gaussian-kernel-regression" class="slide level2">
+<section id="slide-0a8380375be04bae" class="slide level2">
 <h2>Explore Gaussian kernel regression</h2>
 <div class="cell hidden">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="3" data-source-offset="-1"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 2;"><span id="cb1-3"><a href=""></a>kernelCholesky <span class="op">=</span> (matrix) <span class="kw">=&gt;</span> {</span>
@@ -1538,21 +1201,8 @@ Why one coefficient per observation?
 <li>Hold <span class="math inline">\(\lambda\)</span> fixed and change <span class="math inline">\(\ell\)</span>. Compare behaviour between observations.</li>
 <li>The dashed curve is known only because this is a <strong>simulated example</strong>.</li>
 </ul>
-<aside class="notes">
-<p>Allow about 5 minutes. This browser computation uses the same mean-loss convention as the slides and a Cholesky solve. The data are deterministic; only the two hyperparameters change. A small training error does not imply small prediction error. Revisit the first question after spectral shrinkage.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="choosing-hyperparameters" class="slide level2">
+<section id="slide-7dec9fadaff44a79" class="slide level2">
 <h2>Choosing hyperparameters</h2>
 <ol type="1">
 <li>Specify a candidate family of kernels and penalties.</li>
@@ -1568,7 +1218,7 @@ Distances depend on units
 </div>
 <p>An unpenalised intercept requires a separate treatment; see the appendix.</p>
 </section>
-<section id="exercise-a-singular-gram-matrix" class="slide level2">
+<section id="slide-3b071977853c4f1f" class="slide level2">
 <h2>Exercise: a singular Gram matrix</h2>
 <div id="exr-kernel-singular" class="block-styled block-style-6 theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 9 (Unique function, multiple coefficients)</strong></span> On a nonempty domain, let <span class="math inline">\(K(x,z)=1\)</span>, so <span class="math inline">\(G=\mathbf1\mathbf1^\top\)</span>.</p>
@@ -1579,19 +1229,6 @@ Distances depend on units
 <li>Find <span class="math inline">\((G+n\lambda I)^{-1}y\)</span> explicitly, including the component orthogonal to <span class="math inline">\(\mathbf1\)</span>.</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 8 minutes. H consists of constants with ||c||_H=|c|, and c=ybar/(1+lambda). Split y=ybar 1+r with sum r=0: alpha_lambda=ybar/[n(1+lambda)] 1+r/(n lambda). The residual component may be large as lambda decreases, yet its represented function is zero. Thus a unique regularised solve need not give uniquely identifiable coefficients in the original variational objective Q.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="exercise-beyond-squared-loss" class="slide level2">
 <h2>Exercise: beyond squared loss</h2>
@@ -1604,373 +1241,10 @@ Distances depend on units
 <li>Why should we not expect the KRR closed-form solution here?</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 7 minutes; existence can be follow-up. Objective mean log(1+exp(-y_i (G alpha)_i))+lambda alpha^T G alpha. Gradient G r/n+2lambda G alpha, r_i=-y_i/(1+exp(y_i(G alpha)_i)). On finite-dimensional S_n, continuity and coercivity (the loss is nonnegative) ensure existence; strict convexity in f ensures uniqueness. Gradient is nonlinear through r. A redundant alpha parametrisation is not necessarily coercive or strictly convex in alpha.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section></section>
 <section>
-<section id="spectra-statistical-error-and-approximation" class="title-slide slide level1 center" data-section-time="40">
-<h1>4. Spectra, statistical error and approximation</h1>
-
-</section>
-<section id="ridge-is-a-spectral-filter" class="slide level2">
-<h2>Ridge is a spectral filter</h2>
-<p>Let <span class="math inline">\(G=U\operatorname{diag}(\mu_1,\ldots,\mu_n)U^\top\)</span>, with <span class="math inline">\(\mu_j\geq0\)</span>.</p>
-<div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
-<div class="eqbox-title">
-Fitted values at the training inputs
-</div>
-<div class="eqbox-body">
-<p><span class="math display">\[\widehat y=S_\lambda y,\qquad
-S_\lambda=G(G+n\lambda I)^{-1}
-=U\operatorname{diag}\left(\frac{\mu_j}{\mu_j+n\lambda}\right)U^\top.\]</span></p>
-</div>
-</div>
-<ul>
-<li>Directions with <span class="math inline">\(\mu_j\gg n\lambda\)</span> are largely retained.</li>
-<li>Directions with <span class="math inline">\(\mu_j\ll n\lambda\)</span> are strongly shrunk.</li>
-<li>Directions in <span class="math inline">\(\ker G\)</span> are removed.</li>
-<li>The ordering concerns <span class="purple">kernel eigenvectors</span>, which need not be ordinary Fourier frequencies.</li>
-</ul>
-</section>
-<section id="effective-degrees-of-freedom" class="slide level2">
-<h2>Effective degrees of freedom</h2>
-<div id="def-kernel-df" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 12 (Effective degrees of freedom of KRR)</strong></span> For a fixed kernel, design and <span class="math inline">\(\lambda\)</span>, <span class="math display">\[\operatorname{df}(\lambda)=\operatorname{tr}(S_\lambda)
-=\sum_{j=1}^n\frac{\mu_j}{\mu_j+n\lambda}.\]</span></p>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="images/kernel-spectrum.svg" alt="The Gram eigenvalues decay rapidly. Increasing lambda reduces the number of directions with shrinkage weight near one and lowers effective degrees of freedom." height="350"></p>
-<figcaption>Eigenvalues of a Gaussian Gram matrix and their shrinkage weights for three penalties.</figcaption>
-</figure>
-</div>
-<p>This is a sensitivity measure: <span class="math inline">\(\sum_i\partial\widehat y_i/\partial y_i\)</span>, <strong>not simply a count of fitted coefficients</strong>.</p>
-</section>
-<section id="bias-and-variance-at-a-fixed-design" class="slide level2">
-<h2>Bias and variance at a fixed design</h2>
-<p>Suppose <span class="math inline">\(y=f_X+\varepsilon\)</span>, with <span class="math inline">\(f_X=(f_0(x_1),\ldots,f_0(x_n))^\top\)</span>, <span class="math inline">\(\E[\varepsilon\mid X]=0\)</span>, and <span class="math inline">\(\operatorname{Cov}(\varepsilon\mid X)=\sigma^2I\)</span>.</p>
-<div id="prp-kernel-bias-variance" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 4 (Conditional error of the fitted mean)</strong></span> <span class="math display">\[\frac1n\E[\|\widehat y-f_X\|_2^2\mid X]
-=\frac1n\|(S_\lambda-I)f_X\|_2^2
-+\frac{\sigma^2}{n}\operatorname{tr}(S_\lambda^2).\]</span></p>
-</div>
-<ul>
-<li>The first term is <strong>squared bias</strong>; the second is <strong>variance</strong>.</li>
-<li>This measures error for the mean at the observed inputs.</li>
-<li>It is <span class="red">not yet an error bound for a new random input</span>.</li>
-<li>Hyperparameters are treated as fixed, rather than chosen using these same responses.</li>
-</ul>
-<aside class="notes">
-<p>Expand (S-I)f_X+S epsilon; the cross term has conditional mean zero and E||S epsilon||<sup>2=sigma</sup>2 tr(S^T S). Symmetry gives S^2. No Gaussian noise assumption is needed. Prediction of independent noisy responses at the same design adds sigma^2 per observation. Using y-dependent hyperparameters would require accounting for the selection procedure.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="exercise-read-statistical-behaviour-from-the-spectrum" class="slide level2">
-<h2>Exercise: read statistical behaviour from the spectrum</h2>
-<div id="exr-kernel-spectral-risk" class="block-styled block-style-6 theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 11 (Spectral bias and variance)</strong></span> Put <span class="math inline">\(\theta=U^\top f_X\)</span> and <span class="math inline">\(s_j=\mu_j/(\mu_j+n\lambda)\)</span>.</p>
-<ol type="1">
-<li>Rewrite <a href="#/prp-kernel-bias-variance" class="quarto-xref">Proposition&nbsp;4</a> as a sum over <span class="math inline">\(j\)</span>.</li>
-<li>Prove <span class="math inline">\(0\leq\operatorname{tr}(S_\lambda^2)\leq\operatorname{df}(\lambda)\leq\operatorname{rank}(G)\)</span>.</li>
-<li>Find the limits of <span class="math inline">\(S_\lambda\)</span> as <span class="math inline">\(\lambda\downarrow0\)</span> and as <span class="math inline">\(\lambda\to\infty\)</span>. When does the first limit interpolate arbitrary <span class="math inline">\(y\)</span>?</li>
-<li>If <span class="math inline">\(f_X\)</span> has a component in <span class="math inline">\(\ker G\)</span>, can reducing <span class="math inline">\(\lambda\)</span> remove its bias?</li>
-</ol>
-</div>
-<aside class="notes">
-<p>About 9 minutes. Risk=(1/n)sum[(1-s_j)^2 theta_j<sup>2+sigma</sup>2 s_j^2]. All s_j in [0,1), and s_j=0 exactly for mu_j=0. Limits are the orthogonal projector onto range G and the zero matrix. Arbitrary responses are interpolated iff rank G=n.&nbsp;The null-space signal component cannot be fitted. Relate this to fixed finite feature maps and identical input observations.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="from-a-matrix-to-an-integral-operator" class="slide level2">
-<h2>From a matrix to an integral operator</h2>
-<p>To describe the kernel beyond one sample, choose a probability measure <span class="math inline">\(\rho\)</span> on <span class="math inline">\(\X\)</span> and define</p>
-<div class="eqbox">
-<div class="eqbox-body">
-<p><span class="math display">\[(T_Kg)(x)=\int_\X K(x,z)g(z)\,d\rho(z).\]</span></p>
-</div>
-</div>
-<ul>
-<li><span class="math inline">\(T_K\)</span> acts on <span class="math inline">\(L^2(\rho)\)</span>; <span class="math inline">\(G/n\)</span> is its empirical analogue.</li>
-<li><span class="math inline">\(K\)</span> describes the geometry; <span class="math inline">\(\rho\)</span> describes where inputs occur.</li>
-<li>The spectrum depends on <strong>both</strong> <span class="math inline">\(K\)</span> and <span class="math inline">\(\rho\)</span>.</li>
-<li>We now state a result with explicit compactness and continuity assumptions.</li>
-</ul>
-<aside class="notes">
-<p>With the empirical measure, at the n sample indices the operator is represented by G/n.&nbsp;Repeated points give redundant coordinates; the nonzero spectra still agree. This is an analogy, not a claim that the finite-sample eigenvectors equal evaluations of population eigenfunctions.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="mercers-theorem-features-from-eigenfunctions" class="slide level2">
-<h2>Mercer’s theorem: features from eigenfunctions</h2>
-<div id="thm-kernel-mercer" class="block-styled block-style-6 theorem">
-<p><span class="theorem-title"><strong>Theorem 4 (Mercer expansion)</strong></span> Let <span class="math inline">\(\X\)</span> be a compact metric space, <span class="math inline">\(\rho\)</span> a Borel probability measure with full support, and <span class="math inline">\(K\)</span> a continuous symmetric positive semidefinite kernel.</p>
-<p>The positive eigenvalues <span class="math inline">\(\eta_j\)</span> of <span class="math inline">\(T_K\)</span> and continuous eigenfunctions <span class="math inline">\(e_j\)</span>, orthonormal in <span class="math inline">\(L^2(\rho)\)</span>, give <span class="math display">\[K(x,z)=\sum_j\eta_j e_j(x)e_j(z).\]</span> The series converges absolutely and uniformly on <span class="math inline">\(\X\times\X\)</span>.</p>
-</div>
-<ul>
-<li>There may be finitely or infinitely many positive eigenvalues.</li>
-<li>The associated feature map is <span class="math inline">\(\phi(x)=(\sqrt{\eta_j}e_j(x))_j\in\ell^2\)</span>.</li>
-<li>Zero-eigenvalue directions need not span part of the RKHS.</li>
-</ul>
-<aside class="notes">
-<p>State this theorem without proof. Compactness and kernel continuity make T_K compact, positive and self-adjoint; full support ensures continuous eigenfunctions and the expansion describe the kernel on all of X, rather than just the support of rho. Positive-eigenvalue eigenfunctions form a basis of the closure of range T_K, not necessarily of all L2(rho). Do not apply this compact-domain statement directly to an unbounded domain.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="the-rkhs-norm-weights-spectral-coefficients" class="slide level2">
-<h2>The RKHS norm weights spectral coefficients</h2>
-<p>Under the assumptions of <a href="#/thm-kernel-mercer" class="quarto-xref">Theorem&nbsp;4</a>, write <span class="math inline">\(f=\sum_j b_je_j\)</span>.</p>
-<div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
-<div class="eqbox-body">
-<p><span class="math display">\[f\in\H_K\quad\Longleftrightarrow\quad
-\sum_j\frac{b_j^2}{\eta_j}&lt;\infty,
-\qquad
-\|f\|_{\H_K}^2=\sum_j\frac{b_j^2}{\eta_j}.\]</span></p>
-</div>
-</div>
-<p>Here the expansion has no component in <span class="math inline">\(\ker T_K\)</span> and defines its canonical continuous representative.</p>
-<ul>
-<li>The functions <span class="math inline">\(\sqrt{\eta_j}e_j\)</span> form an orthonormal basis of <span class="math inline">\(\H_K\)</span>.</li>
-<li>Small <span class="math inline">\(\eta_j\)</span> make a direction <span class="red">expensive</span> in RKHS norm.</li>
-<li>This explains why regularisation suppresses some directions before others.</li>
-<li>Belonging to <span class="math inline">\(L^2(\rho)\)</span> alone only requires <span class="math inline">\(\sum_j b_j^2&lt;\infty\)</span>.</li>
-</ul>
-<aside class="notes">
-<p>The iff is among functions with the stated positive-eigenfunction expansion, not all of L2 without excluding its null space. Full support identifies continuous representatives uniquely. Uniform convergence of f’s series follows from Cauchy–Schwarz and the uniformly vanishing diagonal Mercer tail. This gives a second analytic description of smoothness, in addition to derivatives.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="the-spectrum-of-minst" class="slide level2">
-<h2>The spectrum of <span class="math inline">\(\min(s,t)\)</span></h2>
-<p>For <span class="math inline">\(\rho\)</span> uniform on <span class="math inline">\([0,1]\)</span>, the kernel has</p>
-<div class="eqbox">
-<div class="eqbox-body">
-<p><span class="math display">\[e_j(t)=\sqrt2\sin\big((j-\tfrac12)\pi t\big),\qquad
-\eta_j=\frac{1}{(j-\tfrac12)^2\pi^2},\quad j\geq1.\]</span></p>
-</div>
-</div>
-<p>Consequently, <span class="math display">\[\hnorm f^2=\sum_{j\geq1}(j-\tfrac12)^2\pi^2 b_j^2
-=\int_0^1|f'(t)|^2\,dt.\]</span></p>
-<ul>
-<li>Higher-frequency components receive a quadratic penalty.</li>
-<li>The boundary conditions are <span class="math inline">\(e_j(0)=0\)</span> and <span class="math inline">\(e_j'(1)=0\)</span>.</li>
-<li>The second condition arises from the <strong>operator eigenproblem</strong>, not from a requirement that every RKHS function have derivative zero at one.</li>
-</ul>
-<aside class="notes">
-<p>Optional derivation, about 3 minutes: h=T_K e equals integral_0^t s e(s) ds +t integral_t^1 e(s) ds. Thus h’=integral_t^1 e(s) ds and h’‘=-e(t). If h=eta e, then e’‘=-e/eta, e(0)=0 and e’(1)=0. The sine solutions have angular frequencies (j-1/2)pi and L2 normalisation sqrt(2). The derivative family sqrt(2)cos((j-1/2)pi t) is an L2 orthonormal basis, so Parseval gives the norm identity. General f in H need not have a pointwise derivative at 1. This avoids imposing a false extra boundary condition.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="population-ridge-the-same-filtering-principle" class="slide level2">
-<h2>Population ridge: the same filtering principle</h2>
-<p>Let <span class="math inline">\(Y=f_0(X)+\varepsilon\)</span>, <span class="math inline">\(X\sim\rho\)</span>, <span class="math inline">\(\E[\varepsilon\mid X]=0\)</span>, and <span class="math inline">\(\E[Y^2]&lt;\infty\)</span>.</p>
-<p>The population target is <span class="math display">\[f_\lambda^{\mathrm{pop}}=\arg\min_{f\in\H_K}
-\{\E[(Y-f(X))^2]+\lambda\|f\|_{\H_K}^2\}.\]</span></p>
-<p>If <span class="math inline">\(\theta_j=\langle f_0,e_j\rangle_{L^2(\rho)}\)</span>, then</p>
-<div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
-<div class="eqbox-body">
-<p><span class="math display">\[f_\lambda^{\mathrm{pop}}=\sum_j
-\frac{\eta_j}{\eta_j+\lambda}\theta_j e_j.\]</span></p>
-</div>
-</div>
-<p>Any component of <span class="math inline">\(f_0\)</span> in <span class="math inline">\(\ker T_K\)</span> is unlearnable in this space.</p>
-<aside class="notes">
-<p>The irreducible noise term is constant in f.&nbsp;Minimise each (theta_j-b_j)^2+lambda b_j^2/eta_j. The result belongs to H because sum b_j^2/eta_j=sum eta_j theta_j<sup>2/(eta_j+lambda)</sup>2 &lt;= (1/(4lambda))sum theta_j^2 &lt; infinity. This also establishes existence; strict convexity gives uniqueness. f0 only needs to be in L2, not in H. The null component contributes a constant approximation error.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="empirical-and-population-spectra" class="slide level2">
-<h2>Empirical and population spectra</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Object</th>
-<th style="text-align: left;">Eigenvalues</th>
-<th style="text-align: left;">Shrinkage</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Gram matrix <span class="math inline">\(G\)</span></td>
-<td style="text-align: left;"><span class="math inline">\(\mu_j\)</span></td>
-<td style="text-align: left;"><span class="math inline">\(\mu_j/(\mu_j+n\lambda)\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Normalised Gram matrix <span class="math inline">\(G/n\)</span></td>
-<td style="text-align: left;"><span class="math inline">\(\mu_j/n\)</span></td>
-<td style="text-align: left;"><span class="math inline">\((\mu_j/n)/(\mu_j/n+\lambda)\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Integral operator <span class="math inline">\(T_K\)</span></td>
-<td style="text-align: left;"><span class="math inline">\(\eta_j\)</span></td>
-<td style="text-align: left;"><span class="math inline">\(\eta_j/(\eta_j+\lambda)\)</span></td>
-</tr>
-</tbody>
-</table>
-<div class="box">
-<div class="box-title">
-Same algebra; different statistical objects
-</div>
-<p>The empirical spectrum depends on the sample. Population eigenvalues are not known merely because a Gram matrix has been diagonalised.</p>
-</div>
-<p>The population effective dimension is <span class="math display">\[\mathcal N(\lambda)=\sum_j\frac{\eta_j}{\eta_j+\lambda}.\]</span> It is finite here since <span class="math inline">\(\sum_j\eta_j=\int K(x,x)\,d\rho(x)&lt;\infty\)</span>.</p>
-</section>
-<section id="why-approximate-a-kernel-matrix" class="slide level2">
-<h2>Why approximate a kernel matrix?</h2>
-<ul>
-<li>Exact dense KRR becomes costly as <span class="math inline">\(n\)</span> grows.</li>
-<li>If many eigenvalues are much smaller than <span class="math inline">\(n\lambda\)</span>, they contribute little to fitted values.</li>
-<li>A rank-<span class="math inline">\(r\)</span> approximation can retain the directions most relevant at the chosen penalty.</li>
-</ul>
-<div class="eqbox">
-<div class="eqbox-title">
-Ideal spectral truncation
-</div>
-<div class="eqbox-body">
-<p><span class="math display">\[G_r=\sum_{j=1}^r\mu_j u_ju_j^\top,\qquad
-S_{\lambda,r}=\sum_{j=1}^r\frac{\mu_j}{\mu_j+n\lambda}u_ju_j^\top.\]</span></p>
-</div>
-</div>
-<p>With eigenvalues ordered decreasingly, <span class="math inline">\(\|S_\lambda-S_{\lambda,r}\|_{\mathrm{op}}
-=\mu_{r+1}/(\mu_{r+1}+n\lambda)\)</span> for <span class="math inline">\(r&lt;n\)</span>.</p>
-<p><strong>Caveat:</strong> computing a full eigendecomposition first does not avoid the original dense cost.</p>
-</section>
-<section id="nyström-approximation-use-a-small-set-of-landmarks" class="slide level2">
-<h2>Nyström approximation: use a small set of landmarks</h2>
-<p>Choose <span class="math inline">\(r\ll n\)</span> landmarks <span class="math inline">\(z_1,\ldots,z_r\)</span> and form</p>
-<p><span class="math display">\[C_{ij}=K(x_i,z_j),\qquad W_{ab}=K(z_a,z_b).\]</span></p>
-<div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
-<div class="eqbox-body">
-<p><span class="math display">\[\widetilde G=CW^\dagger C^\top=ZZ^\top,
-\qquad Z=C(W^\dagger)^{1/2}.\]</span></p>
-</div>
-</div>
-<ul>
-<li><span class="math inline">\(W^\dagger\)</span> is the Moore–Penrose pseudoinverse; <span class="math inline">\(\widetilde G\succeq0\)</span>.</li>
-<li>Fit feature ridge: <span class="math inline">\((Z^\top Z+n\lambda I_r)\beta=Z^\top y\)</span>.</li>
-<li>New features are <span class="math inline">\(z(x)^\top=c(x)^\top(W^\dagger)^{1/2}\)</span>, where <span class="math inline">\(c_a(x)=K(x,z_a)\)</span>.</li>
-<li>Storage is <span class="math inline">\(O(nr)\)</span>; factorisation and fitting cost <span class="math inline">\(O(nr^2+r^3)\)</span>, in addition to kernel evaluations.</li>
-</ul>
-<aside class="notes">
-<p>This is ridge in the landmark span with the inherited RKHS norm. The projected kernel is c(x)^T Wdagger c(z). Explain Wdagger by inverting only positive eigenvalues; finite-precision implementations need an explicit threshold. Poorly chosen landmarks can miss important directions: no approximation guarantee has been claimed here. Include O(r^3) for the W eigendecomposition. One can keep only its positive eigenspace for fewer features.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="exercise-quantify-a-spectral-approximation" class="slide level2">
-<h2>Exercise: quantify a spectral approximation</h2>
-<div id="exr-kernel-truncation" class="block-styled block-style-5 theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 12 (Regularisation sets an approximation scale)</strong></span> Let <span class="math inline">\(\widehat y=S_\lambda y\)</span> and <span class="math inline">\(\widehat y_r=S_{\lambda,r}y\)</span>.</p>
-<ol type="1">
-<li>Prove the displayed operator-norm identity for spectral truncation.</li>
-<li>Deduce a bound on <span class="math inline">\(\|\widehat y-\widehat y_r\|_2\)</span> in terms of <span class="math inline">\(\mu_{r+1}\)</span>, <span class="math inline">\(n\lambda\)</span> and <span class="math inline">\(\|y\|_2\)</span>.</li>
-<li>For <span class="math inline">\(0&lt;\delta&lt;1\)</span>, give a sufficient condition on <span class="math inline">\(\mu_{r+1}\)</span> ensuring this error is at most <span class="math inline">\(\delta\|y\|_2\)</span>.</li>
-<li>Why is this insufficient to guarantee the same bound for an arbitrary Nyström approximation or for predictions at unseen inputs?</li>
-</ol>
-</div>
-<aside class="notes">
-<p>About 8 minutes. The difference is diagonal in U, so its operator norm is the largest omitted shrinkage weight. Error &lt;= mu_{r+1}/(mu_{r+1}+n lambda) times ||y||. The sufficient and equivalent worst-case condition is mu_{r+1} &lt;= delta n lambda/(1-delta). Arbitrary landmarks do not recover the leading eigenspace; the bound only concerns the n training predictions.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section></section>
-<section>
-<section id="gaussian-process-regression" class="title-slide slide level1 center" data-section-time="30">
-<h1>5. Gaussian process regression</h1>
+<section id="gaussian-process-regression" class="title-slide slide level1 center">
+<h1>4. Gaussian process regression</h1>
 
 </section>
 <section id="from-random-coefficients-to-random-functions" class="slide level2">
@@ -1989,24 +1263,11 @@ S_{\lambda,r}=\sum_{j=1}^r\frac{\mu_j}{\mu_j+n\lambda}u_ju_j^\top.\]</span></p>
 =\phi(x)^\top\phi(z)=K(x,z).\]</span></li>
 </ul>
 <p>The kernel now specifies <span class="blue">how function values co-vary</span> under a prior distribution.</p>
-<aside class="notes">
-<p>Treat the inputs as fixed. A prior is a probability distribution specified before conditioning on the observed responses. The same random coefficient vector is used at every input; drawing separate weights at each input would give a different model. Linear images of a Gaussian vector are jointly Gaussian, with Gram covariance Phi Phi^T. This recovers Bayesian feature regression before introducing an infinite collection of function values.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="what-is-a-gaussian-process" class="slide level2">
 <h2>What is a Gaussian process?</h2>
 <div id="def-kernel-gp" class="block-styled block-style-6 theorem definition">
-<p><span class="theorem-title"><strong>Definition 13 (Gaussian process)</strong></span> A random function <span class="math inline">\(f\)</span> is a <strong>Gaussian process</strong>, written <span class="math inline">\(f\sim\operatorname{GP}(m,K)\)</span>, if every finite vector of evaluations has distribution <span class="math display">\[\begin{pmatrix}f(x_1)\\\vdots\\f(x_n)\end{pmatrix}
+<p><span class="theorem-title"><strong>Definition 12 (Gaussian process)</strong></span> A random function <span class="math inline">\(f\)</span> is a <strong>Gaussian process</strong>, written <span class="math inline">\(f\sim\operatorname{GP}(m,K)\)</span>, if every finite vector of evaluations has distribution <span class="math display">\[\begin{pmatrix}f(x_1)\\\vdots\\f(x_n)\end{pmatrix}
 \sim N\!\left(
 \begin{pmatrix}m(x_1)\\\vdots\\m(x_n)\end{pmatrix},
 \big(K(x_i,x_j)\big)_{i,j=1}^n\right).\]</span></p>
@@ -2017,19 +1278,6 @@ S_{\lambda,r}=\sum_{j=1}^r\frac{\mu_j}{\mu_j+n\lambda}u_ju_j^\top.\]</span></p>
 <li>Its Gram matrices must be positive semidefinite: exactly our kernel condition.</li>
 <li>“Gaussian” describes the joint distributions; the covariance kernel can be linear, Gaussian RBF, <span class="math inline">\(\min(s,t)\)</span>, or another valid kernel.</li>
 </ul>
-<aside class="notes">
-<p>This is a finite-dimensional-distribution definition; do not develop the measure-theoretic construction of a stochastic process here. Singular Gaussian vectors are allowed, for example with a finite-rank kernel or repeated inputs. Symmetric positive semidefinite kernels yield consistent Gaussian finite-dimensional distributions. Smoothness of sample paths is a separate property governed by the kernel, not by the word Gaussian.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="regression-with-noisy-observations" class="slide level2">
 <h2>Regression with noisy observations</h2>
@@ -2056,44 +1304,46 @@ Joint Gaussian distribution
 <li>The noise changes the covariance of <span class="math inline">\(y\)</span>, but not its covariance with <span class="math inline">\(f(x_*)\)</span>.</li>
 <li><span class="math inline">\(A\)</span> is invertible even if <span class="math inline">\(G\)</span> is singular.</li>
 </ul>
-<aside class="notes">
-<p>Noise is independent of f as well as independent across observation indices. Even if two inputs coincide, their measurement noises are independent; the noise term belongs on the diagonal indexed by observations. For a nonzero prior mean, replace y by y-m_X and add m(x_*) to the posterior mean. The covariance formulas are unchanged.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
-<section id="conditioning-gives-the-posterior-prediction" class="slide level2">
+<section id="conditioning-gives-the-posterior-prediction" class="slide level2 scrollable">
 <h2>Conditioning gives the posterior prediction</h2>
 <div id="prp-kernel-gp-posterior" class="block-styled block-style-6 theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 5 (Gaussian process posterior)</strong></span> Given <span class="math inline">\(\mathcal D=\{(x_i,y_i)\}_{i=1}^n\)</span> and fixed model hyperparameters, <span class="math display">\[f(x_*)\mid\mathcal D\sim N\big(m_{\mathcal D}(x_*),s_{\mathcal D}^2(x_*)\big),\]</span> where <span class="math display">\[\begin{aligned}
+<p><span class="theorem-title"><strong>Proposition 4 (Gaussian process posterior)</strong></span> Given <span class="math inline">\(\mathcal D=\{(x_i,y_i)\}_{i=1}^n\)</span> and fixed model hyperparameters, <span class="math display">\[f(x_*)\mid\mathcal D\sim N\big(m_{\mathcal D}(x_*),s_{\mathcal D}^2(x_*)\big),\]</span> where <span class="math display">\[\begin{aligned}
 m_{\mathcal D}(x_*)&amp;=k_*^\top A^{-1}y,\\
 s_{\mathcal D}^2(x_*)&amp;=K(x_*,x_*)-k_*^\top A^{-1}k_*.
 \end{aligned}\]</span></p>
 </div>
 <p>The posterior covariance at any two inputs is <span class="math display">\[c_{\mathcal D}(x,z)=K(x,z)-k_x^\top A^{-1}k_z.\]</span></p>
-<aside class="notes">
-<p>Derive the conditioning formula rather than requiring it from the inference course. Put r=f(x_<em>)-k_</em>^T A^{-1}y. The joint vector (r,y) is Gaussian and Cov(r,y)=k_<em><sup>T-k_*</sup>T A^{-1}A=0, so r is independent of y. Its mean is zero and variance is K(x_</em>,x_<em>)-k_</em>^T A^{-1}k_<em>. Conditioning on y therefore gives the displayed normal distribution. The covariance expression follows by the same residual argument at two inputs. For computation, factor A=LL^T, solve for alpha, and compute s<sup>2=K(x_<em>,x_</em>)-||L</sup>{-1}k_</em>||_2^2. No explicit inverse is needed.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<div id="proof-kernel-gp-posterior" class="proofbox block-styled block-style-6">
+<details class="beamer-box proof">
+<summary>Proof</summary>
+
+
+<p>The training inputs and hyperparameters are fixed, so conditioning on <span class="math inline">\(\mathcal D\)</span> amounts to conditioning on <span class="math inline">\(y\)</span>. For <span class="math inline">\(x\in\X\)</span>, write <span class="math inline">\(k_x=(K(x_i,x))_{i=1}^n\)</span> and define the <strong>residual</strong> <span class="math display">\[R(x)=f(x)-k_x^\top A^{-1}y.\]</span></p>
+<ol type="1">
+<li><p><strong>The residual is independent of the observations.</strong> For any finite set <span class="math inline">\(z_1,\ldots,z_m\)</span>, the vector <span class="math inline">\((R(z_1),\ldots,R(z_m),y)\)</span> is centred and jointly Gaussian: it is a linear transformation of jointly Gaussian function values and observation noise. Moreover, <span class="math display">\[\operatorname{Cov}(R(x),y)
+=k_x^\top-k_x^\top A^{-1}A=0.\]</span> For jointly Gaussian vectors, <span class="purple">zero cross-covariance implies independence</span>. Thus the entire residual vector is independent of <span class="math inline">\(y\)</span>.</p></li>
+<li><p><strong>Compute the residual covariance.</strong> Using <span class="math inline">\(A=A^\top\)</span> and <span class="math inline">\(\operatorname{Cov}(y)=A\)</span>, <span class="math display">\[\begin{aligned}
+\operatorname{Cov}(R(x),R(z))
+&amp;=K(x,z)-2k_x^\top A^{-1}k_z
+  +k_x^\top A^{-1}AA^{-1}k_z\\
+&amp;=K(x,z)-k_x^\top A^{-1}k_z
+  =c_{\mathcal D}(x,z).
+\end{aligned}\]</span></p></li>
+<li><p><strong>Condition on the observed responses.</strong> In the decomposition <span class="math display">\[f(x)=k_x^\top A^{-1}y+R(x),\]</span> the first term becomes deterministic, while the residual vector retains its centred Gaussian distribution. Hence every finite collection of posterior evaluations is jointly Gaussian, with mean <span class="math inline">\(m_{\mathcal D}(x)=k_x^\top A^{-1}y\)</span> and covariance <span class="math inline">\(c_{\mathcal D}\)</span>.</p></li>
+</ol>
+<div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
+<div class="eqbox-body">
+<p><span class="math display">\[f\mid\mathcal D\sim\operatorname{GP}(m_{\mathcal D},c_{\mathcal D}).\]</span></p>
+</div>
+</div>
+<p>Taking a single input <span class="math inline">\(x_*\)</span> gives the stated normal distribution, with <span class="math inline">\(s_{\mathcal D}^2(x_*)=c_{\mathcal D}(x_*,x_*)\)</span>.</p>
+
+
+</details>
+</div>
 </section>
-<section id="the-connection-to-kernel-ridge-regression-is-exact" class="slide level2">
+<section id="slide-d77be7dd0483445e" class="slide level2">
 <h2>The connection to kernel ridge regression is exact</h2>
 <p>Compare the two predictors using the <strong>same kernel</strong> <span class="math inline">\(K\)</span>:</p>
 <div class="eqbox" style=";--eqbox-rgb: 125, 60, 152;">
@@ -2109,19 +1359,6 @@ s_{\mathcal D}^2(x_*)&amp;=K(x_*,x_*)-k_*^\top A^{-1}k_*.
 \widehat f_\lambda=m_{\mathcal D}.\]</span></p>
 </div>
 <p>If the prior covariance is <span class="math inline">\(\tau^2K_0\)</span> and KRR uses <span class="math inline">\(K_0\)</span>, the matching penalty is <span class="math inline">\(\lambda=\sigma^2/(n\tau^2)\)</span>.</p>
-<aside class="notes">
-<p>Both comparisons assume zero prior mean and no unpenalised intercept. For a nonzero prior mean m, apply KRR to y-m_X and add m back. The n factor is essential because our loss is an average. The identity matches predictors for fixed hyperparameters; it does not identify Bayesian credible intervals with frequentist confidence intervals. With a fixed noise variance, the equivalent lambda changes with the sample size n.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="predict-the-function-or-a-new-noisy-observation" class="slide level2">
 <h2>Predict the function, or a new noisy observation?</h2>
@@ -2140,19 +1377,6 @@ s_{\mathcal D}^2(x_*)&amp;=K(x_*,x_*)-k_*^\top A^{-1}k_*.
 </figure>
 </div>
 <p>The bands are <strong>pointwise 95% posterior intervals</strong>, conditional on the chosen kernel and noise parameters; they are not simultaneous bands for an entire function.</p>
-<aside class="notes">
-<p>Use m_D plus or minus 1.96 times the relevant posterior standard deviation. The left panel shows draws on a fixed grid, joined for visualisation. The right panel shows exact conditional marginals under the specified GP model. The observation interval retains the additional measurement-noise variance. Hyperparameter uncertainty is not integrated out. Under fixed hyperparameters the posterior variance depends on the input locations, not the observed y. That last statement changes when the hyperparameters are estimated from y.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="one-kernel-two-roles" class="slide level2">
 <h2>One kernel, two roles</h2>
@@ -2187,24 +1411,11 @@ s_{\mathcal D}^2(x_*)&amp;=K(x_*,x_*)-k_*^\top A^{-1}k_*.
 <li>A random draw from the GP need not belong to <span class="math inline">\(\H_K\)</span>.</li>
 <li>Consequently, a GP prior should not be pictured as drawing a generic finite-norm element of its RKHS.</li>
 </ul>
-<aside class="notes">
-<p>If desired, connect this distinction to the Mercer expansion. For a centred GP under the earlier compact-domain assumptions, write in L2 f=sum_j sqrt(eta_j) Z_j e_j, with independent standard normal Z_j. When there are infinitely many positive eigenvalues, RKHS membership would require sum_j Z_j^2&lt;infinity, which fails almost surely. The posterior mean nonetheless lies in the finite training span. Do not describe an arbitrary infinite-dimensional GP using a density proportional to exp(-||f||_H^2/2) with respect to a nonexistent function-space Lebesgue measure. Finite Gaussian coefficient priors do admit the usual density and ridge/MAP argument.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="exercise-learning-from-one-noisy-observation" class="slide level2">
 <h2>Exercise: learning from one noisy observation</h2>
 <div id="exr-kernel-gp" class="block-styled block-style-6 theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 13 (Posterior mean and uncertainty)</strong></span> Let <span class="math inline">\(\ell,\tau,\sigma&gt;0\)</span> and <span class="math inline">\(K_\ell(x,z)=\tau^2e^{-(x-z)^2/(2\ell^2)}\)</span> on <span class="math inline">\(\R\)</span>. Observe <span class="math inline">\(y_0=f(x_0)+\varepsilon_0\)</span> with <span class="math inline">\(\varepsilon_0\sim N(0,\sigma^2)\)</span> independent of <span class="math inline">\(f\sim\operatorname{GP}(0,K_\ell)\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 11 (Posterior mean and uncertainty)</strong></span> Let <span class="math inline">\(\ell,\tau,\sigma&gt;0\)</span> and <span class="math inline">\(K_\ell(x,z)=\tau^2e^{-(x-z)^2/(2\ell^2)}\)</span> on <span class="math inline">\(\R\)</span>. Observe <span class="math inline">\(y_0=f(x_0)+\varepsilon_0\)</span> with <span class="math inline">\(\varepsilon_0\sim N(0,\sigma^2)\)</span> independent of <span class="math inline">\(f\sim\operatorname{GP}(0,K_\ell)\)</span>.</p>
 <ol type="1">
 <li>Derive the posterior mean and variance at an arbitrary input <span class="math inline">\(x\)</span>.</li>
 <li>As <span class="math inline">\(\sigma^2\downarrow0\)</span>, show that the posterior mean interpolates <span class="math inline">\(y_0\)</span> at <span class="math inline">\(x_0\)</span>, while uncertainty remains at <span class="math inline">\(x\ne x_0\)</span>.</li>
@@ -2212,19 +1423,6 @@ s_{\mathcal D}^2(x_*)&amp;=K(x_*,x_*)-k_*^\top A^{-1}k_*.
 <li>For a general kernel and <span class="math inline">\(\sigma^2&gt;0\)</span>, prove <span class="math inline">\(0\leq s_{\mathcal D}^2(x)\leq K(x,x)\)</span>. When does the upper bound become equality?</li>
 </ol>
 </div>
-<aside class="notes">
-<p>About 5 minutes for selected parts; finish the others independently. Assume ell,tau&gt;0. Write q=exp(-(x-x0)<sup>2/(2ell</sup>2)). Then m_D(x)=tau^2 q y0/(tau<sup>2+sigma</sup>2), and s_D<sup>2(x)=tau</sup>2-tau^4 q<sup>2/(tau</sup>2+sigma^2). The zero-noise limits are q y0 and tau<sup>2(1-q</sup>2), so uncertainty is positive off x0. Far away the limits are 0, tau^2, and tau<sup>2+sigma</sup>2. For part 4, A is positive definite, so the subtracted quadratic form is nonnegative and vanishes iff k_x=0. Nonnegativity of s_D^2 follows from the positive semidefinite joint covariance, or from the residual variance.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section></section>
 <section>
 <section id="optional-material" class="title-slide slide level1 center">
@@ -2247,19 +1445,6 @@ b=\overline y-\frac1n\mathbf1^\top G\alpha,
 <li>Centre using <strong>training</strong> means, including when predicting new inputs.</li>
 <li>Merely adding a constant kernel generally <strong>penalises</strong> its coefficient.</li>
 </ul>
-<aside class="notes">
-<p>From the optimality conditions choose alpha with (G+n lambda I)alpha+b1=y and 1^T alpha=0. Applying H gives (HGH+n lambda I)alpha=Hy. Conversely the displayed b reconstructs the first equation, so this proves the formula even for singular G. With k_{c,x}=H(k_x-G1/n), the centred prediction agrees with b+k_x^T alpha. The penalty makes f unique and the loss then makes b unique, even if constant functions also lie in H. This is for a fixed intercept, not an empirical claim about selected hyperparameters.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="random-fourier-features-for-the-gaussian-kernel" class="slide level2">
 <h2>Random Fourier features for the Gaussian kernel</h2>
@@ -2278,48 +1463,22 @@ b=\overline y-\frac1n\mathbf1^\top G\alpha,
 <li>Each draw gives a valid finite-rank kernel; fit ordinary feature ridge.</li>
 <li>Kernel unbiasedness does <strong>not</strong> imply unbiased fitted predictions, since solving a regularised system is nonlinear in its matrix.</li>
 </ul>
-<aside class="notes">
-<p>Optional extension if students want a simulation-based alternative. Average over b first to obtain cos(omega^T(x-z)); then use the Gaussian characteristic function. Features must be drawn once and reused for every training and test observation. This is the construction of Rahimi and Recht (2007).</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="further-exercises" class="slide level2">
 <h2>Further exercises</h2>
 <div id="exr-kernel-population" class="block-styled block-style-6 theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 14 (Population regularisation without RKHS membership)</strong></span> Under Mercer’s assumptions, let <span class="math inline">\(f_0\in L^2(\rho)\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 12 (Population regularisation without RKHS membership)</strong></span> Under Mercer’s assumptions, let <span class="math inline">\(f_0\in L^2(\rho)\)</span>.</p>
 <ol type="1">
 <li>Derive the coefficients of <span class="math inline">\(f_\lambda^{\mathrm{pop}}\)</span> by minimising the population objective coordinate by coordinate.</li>
 <li>Prove <span class="math inline">\(\|f_\lambda^{\mathrm{pop}}\|_{\H_K}^2\leq\|f_0\|_{L^2(\rho)}^2/(4\lambda)\)</span>, without assuming <span class="math inline">\(f_0\in\H_K\)</span>.</li>
 <li>As <span class="math inline">\(\lambda\downarrow0\)</span>, identify its <span class="math inline">\(L^2(\rho)\)</span> limit and state when this limit equals <span class="math inline">\(f_0\)</span>.</li>
 </ol>
 </div>
-<aside class="notes">
-<p>b_j=eta_j theta_j/(eta_j+lambda); eta/(eta+lambda)^2&lt;=1/(4lambda). Dominated convergence in the coefficient sequence gives convergence to the orthogonal projection of f0 onto closure span{e_j:eta_j&gt;0}, which is closure of H in L2. It equals f0 exactly when its kernel-null-space component vanishes. No claim of RKHS norm convergence when f0 lies outside H.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section>
 <section id="reading" class="slide level2">
 <h2>Reading</h2>
 <ul>
-<li>The Machine Learning course notes, <strong>classes 20–23</strong>: kernels, RKHS, kernel algebra and KRR.</li>
+<li>The <a href="https://nnrivera.github.io/teaching/machinelearning_2026/">Machine Learning course notes</a>, <strong>classes 20–23</strong>: an undergraduate course offering introductory material and exercises on kernels, RKHS, kernel algebra and KRR.</li>
 <li>Aronszajn (1950), <a href="https://doi.org/10.1090/S0002-9947-1950-0051437-7"><em>Theory of Reproducing Kernels</em></a>: the foundational correspondence.</li>
 <li>Schölkopf, Herbrich and Smola (2001), <a href="https://alex.smola.org/papers/2001/SchHerSmo01.pdf"><em>A Generalized Representer Theorem</em></a>: the finite representation of regularised minimisers.</li>
 <li>Sejdinovic and Gretton (2012), <a href="https://www2.stat.duke.edu/~st118/sta941/rkhs-fundamentals.pdf"><em>What is an RKHS?</em></a>: functional-analytic background and spectral descriptions.</li>
@@ -2344,15 +1503,13 @@ b=\overline y-\frac1n\mathbf1^\top G\alpha,
 <li><a href="#/exercise-linear-constraints-on-functions">Exercise 3: Which sets are vector spaces?</a></li>
 <li><a href="#/exercise-does-a-derivative-define-an-inner-product">Exercise 4: The role of a boundary condition</a></li>
 <li><a href="#/exercise-small-steps-do-not-suffice">Exercise 5: Convergence and the Cauchy condition</a></li>
-<li><a href="#/exercise-completeness-of-a-function-space">Exercise 6: A limit outside the polynomial space</a></li>
+<li><a href="#/slide-f6da9fc83817420b">Exercise 6: A limit outside the polynomial space</a></li>
 <li><a href="#/exercise-what-the-norm-can-see">Exercise 7: Evaluation and norm convergence</a></li>
 <li><a href="#/exercise-the-least-variable-interpolant">Exercise 8: From a kernel to a variational problem</a></li>
-<li><a href="#/exercise-a-singular-gram-matrix">Exercise 9: Unique function, multiple coefficients</a></li>
+<li><a href="#/slide-3b071977853c4f1f">Exercise 9: Unique function, multiple coefficients</a></li>
 <li><a href="#/exercise-beyond-squared-loss">Exercise 10: Kernel logistic regression</a></li>
-<li><a href="#/exercise-read-statistical-behaviour-from-the-spectrum">Exercise 11: Spectral bias and variance</a></li>
-<li><a href="#/exercise-quantify-a-spectral-approximation">Exercise 12: Regularisation sets an approximation scale</a></li>
-<li><a href="#/exercise-learning-from-one-noisy-observation">Exercise 13: Posterior mean and uncertainty</a></li>
-<li><a href="#/further-exercises">Exercise 14: Population regularisation without RKHS membership</a></li>
+<li><a href="#/exercise-learning-from-one-noisy-observation">Exercise 11: Posterior mean and uncertainty</a></li>
+<li><a href="#/further-exercises">Exercise 12: Population regularisation without RKHS membership</a></li>
 </ul>
 </div>
 </section></section>
@@ -2370,6 +1527,9 @@ b=\overline y-\frac1n\mathbf1^\top G\alpha,
   <script src="lecture_3_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
   <script src="lecture_3_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
   <script src="lecture_3_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="lecture_3_files/libs/revealjs/plugin/uv-presentation-mode/presentation-mode.js"></script>
+  <script src="lecture_3_files/libs/revealjs/plugin/uv-whiteboards/vendor/snapdom-3.8.3.min.js"></script>
+  <script src="lecture_3_files/libs/revealjs/plugin/uv-whiteboards/whiteboards.js"></script>
   <script src="lecture_3_files/libs/revealjs/plugin/quarto-support/support.js"></script>
   
 
@@ -2562,7 +1722,7 @@ b=\overline y-\frac1n\mathbf1^\top G\alpha,
         },
 
         // reveal.js plugins
-        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, UVPresentationMode, UVWhiteboards, QuartoSupport,
 
           RevealMath,
           RevealNotes,
@@ -2888,107 +2048,6 @@ b=\overline y-\frac1n\mathbf1^\top G\alpha,
       }
       if (document.readyState === 'complete') initializeExplanations();
       else window.addEventListener('load', initializeExplanations, { once: true });
-    })();
-    </script>
-    <script>
-    // The main deck owns timing state. Only the same-origin speaker window gets UI.
-    (() => {
-      const reveal = window.Reveal;
-      if (!reveal || window.parent !== window || new URLSearchParams(location.search).has('print-pdf')) return;
-      let speaker, panel, active = null, last = performance.now(), paused = false;
-      const sections = new Map();
-      const owners = new Map();
-
-      function collect() {
-        let owner = null;
-        for (const slide of reveal.getSlides()) {
-          const heading = slide.querySelector('h1');
-          if (heading) {
-            const minutes = Number(slide.getAttribute('data-section-time') || heading.getAttribute('data-section-time'));
-            owner = minutes > 0 ? { title: heading.textContent.trim(), budget: minutes * 60, elapsed: 0 } : null;
-            if (owner) sections.set(slide, owner);
-          }
-          owners.set(slide, owner);
-        }
-        active = owners.get(reveal.getCurrentSlide()) || null;
-      }
-
-      function account() {
-        const now = performance.now();
-        if (active && speaker && !speaker.closed && !paused) active.elapsed += (now - last) / 1000;
-        last = now;
-      }
-
-      function duration(seconds) {
-        const whole = Math.max(0, Math.floor(seconds));
-        return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-      }
-
-      function paint() {
-        if (!panel || !speaker || speaker.closed) return;
-        panel.querySelector('.uv-section-name').textContent = active ? active.title : 'No timed section';
-        panel.querySelector('.uv-section-value').textContent = active
-          ? `${duration(active.elapsed)} elapsed / ${duration(active.budget)} allocated` : 'Add section-time to a section heading.';
-        panel.querySelector('.uv-section-status').textContent = active
-          ? `${paused ? 'Paused · ' : ''}${duration(Math.abs(active.budget - active.elapsed))} ${active.elapsed >= active.budget ? 'over time' : 'remaining'}` : '';
-        panel.classList.toggle('uv-over-time', !!active && active.elapsed >= active.budget);
-        panel.querySelector('.uv-section-pause').textContent = paused ? 'Resume' : 'Pause';
-        panel.querySelectorAll('button').forEach(button => { button.disabled = !active; });
-      }
-
-      function attach(target) {
-        // Reveal's notes plugin sends this handshake after constructing its UI.
-        try {
-          if (target.opener !== window) return;
-          const doc = target.document;
-          const controls = doc.querySelector('.speaker-controls-time');
-          if (!controls) return;
-          account();
-          speaker = target;
-          panel = doc.getElementById('uv-section-timer');
-          if (!panel) {
-            const style = doc.createElement('style');
-            style.textContent = `
-              #uv-section-timer { clear: both; margin-top: 12px; border-top: 2px solid #0f4494; padding-top: 8px; font: 14px/1.4 Helvetica, Arial, sans-serif; }
-              #uv-section-timer .uv-section-name { font-weight: bold; overflow-wrap: anywhere; }
-              #uv-section-timer .uv-section-value { font-variant-numeric: tabular-nums; }
-              #uv-section-timer .uv-section-status { color: #0f4494; }
-              #uv-section-timer.uv-over-time .uv-section-status { color: #b42318; font-weight: bold; }
-              #uv-section-timer button { margin: 6px 8px 0 0; padding: 3px 8px; cursor: pointer; }
-            `;
-            doc.head.append(style);
-            panel = doc.createElement('div');
-            panel.id = 'uv-section-timer';
-            panel.innerHTML = '<div class="uv-section-name"></div><div class="uv-section-value"></div><div class="uv-section-status"></div><button type="button" class="uv-section-pause">Pause</button><button type="button" class="uv-section-reset">Reset section</button>';
-            controls.append(panel);
-            panel.querySelector('.uv-section-pause').addEventListener('click', () => {
-              account(); paused = !paused; paint();
-            });
-            panel.querySelector('.uv-section-reset').addEventListener('click', () => {
-              account(); if (active) active.elapsed = 0; paint();
-            });
-          }
-          paint();
-        } catch (error) {
-          console.warn('Section timer requires a same-origin Speaker View.', error);
-        }
-      }
-
-      function initialise() {
-        collect();
-        if (!sections.size) return;
-        reveal.on('slidechanged', () => {
-          account(); active = owners.get(reveal.getCurrentSlide()) || null; paint();
-        });
-        window.addEventListener('message', event => {
-          if (event.origin !== location.origin || !event.source) return;
-          let message;
-          try { message = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; } catch { return; }
-          if (message?.namespace === 'reveal-notes' && message.type === 'connected') attach(event.source);
-        });
-        setInterval(() => { account(); paint(); }, 250);
-      }
-      if (reveal.isReady()) initialise(); else reveal.on('ready', initialise);
     })();
     </script>
     <script type="ojs-module-contents">

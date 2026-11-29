@@ -1,18 +1,19 @@
 ---
-course: "DOCE-202 Computational Statistics II"
 title: "Unit 3: Kernel Methods"
 subtitle: "Function spaces, regularisation and spectral analysis"
 author: "Nicolás Rivera"
-title-logo: ../assets/logo_uv.png
-title-wordmark: ../assets/imagotipo.svg
-title-logo-alt: "Universidad de Valparaíso"
-title-wordmark-alt: "Universidad de Valparaíso"
 lang: en-GB
-exercise-list: true
 filters:
   - pseudocode
 format:
   theme-uv-revealjs:
+    course: "DOCE-202 Computational Statistics II"
+    title-logo: ../assets/logo_uv.png
+    title-wordmark: ../assets/imagotipo.svg
+    title-logo-alt: "Universidad de Valparaíso"
+    title-wordmark-alt: "Universidad de Valparaíso"
+    mode: clean # draft, clean, annotated, teaching
+    exercise-list: true
     embed-resources: false
     slide-level: 2
     fontsize: 28px
@@ -51,7 +52,7 @@ All Python is run separately; the interactive example uses browser JavaScript.
 
 # 1. Kernels and feature geometry {section-time="40"}
 
-## From learned features to fixed feature spaces
+## From learned features to fixed feature spaces {#slide-5a14cc9c59574e9f}
 
 Recall the neural-network score $s_\theta(x)=c+v^\top h_\vartheta(x)$.
 
@@ -66,7 +67,7 @@ Recall the neural-network score $s_\theta(x)=c+v^\top h_\vartheta(x)$.
 - We choose its geometry and hyperparameters; training fits the predictor.
 - **Aim:** understand what the kernel assumes about functions, and how regularisation uses those assumptions.
 
-## Feature regression only needs certain inner products
+## Feature regression only needs certain inner products {#slide-a3fe8ceab43b4b57}
 
 For a fixed map $\phi:\X\to\R^m$, let $\Phi_{ij}=\phi_j(x_i)$.
 
@@ -92,7 +93,7 @@ phi(x_i)^T in Phi, Phi Phi^T is n by n, whereas Phi^T Phi is m by m.
 No intercept is included here; it is treated separately in the appendix.
 :::
 
-## What is a kernel?
+## What is a kernel? {#slide-afc121f1e9784eb5}
 
 ::: {#def-kernel name="Positive semidefinite kernel"}
 A function $K:\X\times\X\to\R$ is a kernel if it is **symmetric** and
@@ -210,7 +211,7 @@ and apply multiplication by a function with $h(x)=e^{-\|x\|^2/(2\ell^2)}$.
 This avoids constructing an infinite feature vector explicitly.
 :::
 
-## An explicit feature map
+## An explicit feature map {#slide-a242e7cf7f104014}
 
 For $x,z\in\R$,
 
@@ -235,7 +236,7 @@ The feature vectors span R^3 on the domain R, so their coefficient
 representation is unique.
 :::
 
-# 2. RKHS: evaluation and smoothness {section-time="100"}
+# 2. RKHS: evaluation and smoothness {#slide-bf49d03c0f8c4ef5 section-time="100"}
 
 ## Why use a space of functions?
 
@@ -461,7 +462,7 @@ A metric space $(M,d)$ is **complete** if every Cauchy sequence in $M$ converges
 $\R$ with $d(x,y)=|x-y|$ is complete. More generally, $\R^d$ with Euclidean distance is complete.
 :::
 
-## A Cauchy sequence can have a missing limit
+## A Cauchy sequence can have a missing limit {#slide-4e2f1380128447c8}
 
 In $M=(0,1)$ with the usual distance, let $u_m=1/(m+1)$, $m\geq1$.
 
@@ -474,7 +475,7 @@ $$|u_m-u_k|\leq\frac1{N+1}\quad(m,k\geq N),
 
 Since $0\notin(0,1)$, this space is [not complete]{.red}. The sequence has no alternative limit inside $(0,1)$, since metric limits are unique.
 
-## Exercise: completeness of a function space
+## Exercise: completeness of a function space {#slide-f6da9fc83817420b}
 
 ::: {#exr-kernel-polynomial-completeness name="A limit outside the polynomial space" block-style="5"}
 Let $\mathcal P$ contain all real polynomials on $[0,1]$, with $d_2(p,q)=(\int_0^1|p-q|^2)^{1/2}$. Set $p_m(t)=\sum_{j=0}^m(t/2)^j$.
@@ -938,7 +939,7 @@ The scaling identity follows from c k_x^T(cG+n lambda I)^-1 y
 different kernel amplitudes without accounting for their scale.
 :::
 
-## Explore Gaussian kernel regression
+## Explore Gaussian kernel regression {#slide-0a8380375be04bae}
 
 {{< include computer_code/kernel_explorer.qmd >}}
 
@@ -953,7 +954,7 @@ only the two hyperparameters change. A small training error does not imply
 small prediction error. Revisit the first question after spectral shrinkage.
 :::
 
-## Choosing hyperparameters
+## Choosing hyperparameters {#slide-7dec9fadaff44a79}
 
 1. Specify a candidate family of kernels and penalties.
 2. Fit preprocessing using **training data only**, within each validation fold.
@@ -966,7 +967,7 @@ For an RBF kernel, rescaling a predictor changes the distances and hence the fit
 
 An unpenalised intercept requires a separate treatment; see the appendix.
 
-## Exercise: a singular Gram matrix
+## Exercise: a singular Gram matrix {#slide-3b071977853c4f1f}
 
 ::: {#exr-kernel-singular name="Unique function, multiple coefficients" block-style="6"}
 On a nonempty domain, let $K(x,z)=1$, so $G=\mathbf1\mathbf1^\top$.
@@ -1007,277 +1008,8 @@ ensures uniqueness. Gradient is nonlinear through r. A redundant alpha
 parametrisation is not necessarily coercive or strictly convex in alpha.
 :::
 
-# 4. Spectra, statistical error and approximation {section-time="40"}
 
-## Ridge is a spectral filter
-
-Let $G=U\operatorname{diag}(\mu_1,\ldots,\mu_n)U^\top$, with $\mu_j\geq0$.
-
-::: {.eqbox title="Fitted values at the training inputs" colour="purple"}
-$$\widehat y=S_\lambda y,\qquad
-S_\lambda=G(G+n\lambda I)^{-1}
-=U\operatorname{diag}\left(\frac{\mu_j}{\mu_j+n\lambda}\right)U^\top.$$
-:::
-
-- Directions with $\mu_j\gg n\lambda$ are largely retained.
-- Directions with $\mu_j\ll n\lambda$ are strongly shrunk.
-- Directions in $\ker G$ are removed.
-- The ordering concerns [kernel eigenvectors]{.purple}, which need not be ordinary Fourier frequencies.
-
-## Effective degrees of freedom
-
-::: {#def-kernel-df name="Effective degrees of freedom of KRR"}
-For a fixed kernel, design and $\lambda$,
-$$\operatorname{df}(\lambda)=\operatorname{tr}(S_\lambda)
-=\sum_{j=1}^n\frac{\mu_j}{\mu_j+n\lambda}.$$
-:::
-
-![Eigenvalues of a Gaussian Gram matrix and their shrinkage weights for three penalties.](images/kernel-spectrum.svg){height=350px fig-alt="The Gram eigenvalues decay rapidly. Increasing lambda reduces the number of directions with shrinkage weight near one and lowers effective degrees of freedom."}
-
-This is a sensitivity measure: $\sum_i\partial\widehat y_i/\partial y_i$, **not simply a count of fitted coefficients**.
-
-## Bias and variance at a fixed design
-
-Suppose $y=f_X+\varepsilon$, with $f_X=(f_0(x_1),\ldots,f_0(x_n))^\top$,
-$\E[\varepsilon\mid X]=0$, and $\operatorname{Cov}(\varepsilon\mid X)=\sigma^2I$.
-
-::: {#prp-kernel-bias-variance name="Conditional error of the fitted mean"}
-$$\frac1n\E[\|\widehat y-f_X\|_2^2\mid X]
-=\frac1n\|(S_\lambda-I)f_X\|_2^2
-+\frac{\sigma^2}{n}\operatorname{tr}(S_\lambda^2).$$
-:::
-
-- The first term is **squared bias**; the second is **variance**.
-- This measures error for the mean at the observed inputs.
-- It is [not yet an error bound for a new random input]{.red}.
-- Hyperparameters are treated as fixed, rather than chosen using these same responses.
-
-::: {.notes}
-Expand (S-I)f_X+S epsilon; the cross term has conditional mean zero and
-E||S epsilon||^2=sigma^2 tr(S^T S). Symmetry gives S^2. No Gaussian noise
-assumption is needed. Prediction of independent noisy responses at the
-same design adds sigma^2 per observation. Using y-dependent hyperparameters
-would require accounting for the selection procedure.
-:::
-
-## Exercise: read statistical behaviour from the spectrum
-
-::: {#exr-kernel-spectral-risk name="Spectral bias and variance" block-style="6"}
-Put $\theta=U^\top f_X$ and $s_j=\mu_j/(\mu_j+n\lambda)$.
-
-1. Rewrite @prp-kernel-bias-variance as a sum over $j$.
-2. Prove $0\leq\operatorname{tr}(S_\lambda^2)\leq\operatorname{df}(\lambda)\leq\operatorname{rank}(G)$.
-3. Find the limits of $S_\lambda$ as $\lambda\downarrow0$ and as $\lambda\to\infty$. When does the first limit interpolate arbitrary $y$?
-4. If $f_X$ has a component in $\ker G$, can reducing $\lambda$ remove its bias?
-:::
-
-::: {.notes}
-About 9 minutes. Risk=(1/n)sum[(1-s_j)^2 theta_j^2+sigma^2 s_j^2].
-All s_j in [0,1), and s_j=0 exactly for mu_j=0. Limits are the orthogonal
-projector onto range G and the zero matrix. Arbitrary responses are
-interpolated iff rank G=n. The null-space signal component cannot be fitted.
-Relate this to fixed finite feature maps and identical input observations.
-:::
-
-## From a matrix to an integral operator
-
-To describe the kernel beyond one sample, choose a probability measure $\rho$ on $\X$ and define
-
-::: {.eqbox}
-$$(T_Kg)(x)=\int_\X K(x,z)g(z)\,d\rho(z).$$
-:::
-
-- $T_K$ acts on $L^2(\rho)$; $G/n$ is its empirical analogue.
-- $K$ describes the geometry; $\rho$ describes where inputs occur.
-- The spectrum depends on **both** $K$ and $\rho$.
-- We now state a result with explicit compactness and continuity assumptions.
-
-::: {.notes}
-With the empirical measure, at the n sample indices the operator is
-represented by G/n. Repeated points give redundant coordinates; the
-nonzero spectra still agree. This is an analogy, not a claim that the
-finite-sample eigenvectors equal evaluations of population eigenfunctions.
-:::
-
-## Mercer's theorem: features from eigenfunctions
-
-::: {#thm-kernel-mercer name="Mercer expansion" block-style="6"}
-Let $\X$ be a compact metric space, $\rho$ a Borel probability measure with full support, and $K$ a continuous symmetric positive semidefinite kernel.
-
-The positive eigenvalues $\eta_j$ of $T_K$ and continuous eigenfunctions $e_j$, orthonormal in $L^2(\rho)$, give
-$$K(x,z)=\sum_j\eta_j e_j(x)e_j(z).$$
-The series converges absolutely and uniformly on $\X\times\X$.
-:::
-
-- There may be finitely or infinitely many positive eigenvalues.
-- The associated feature map is $\phi(x)=(\sqrt{\eta_j}e_j(x))_j\in\ell^2$.
-- Zero-eigenvalue directions need not span part of the RKHS.
-
-::: {.notes}
-State this theorem without proof. Compactness and kernel continuity make
-T_K compact, positive and self-adjoint; full support ensures continuous
-eigenfunctions and the expansion describe the kernel on all of X, rather
-than just the support of rho. Positive-eigenvalue eigenfunctions form a
-basis of the closure of range T_K, not necessarily of all L2(rho).
-Do not apply this compact-domain statement directly to an unbounded domain.
-:::
-
-## The RKHS norm weights spectral coefficients
-
-Under the assumptions of @thm-kernel-mercer, write $f=\sum_j b_je_j$.
-
-::: {.eqbox colour="purple"}
-$$f\in\H_K\quad\Longleftrightarrow\quad
-\sum_j\frac{b_j^2}{\eta_j}<\infty,
-\qquad
-\|f\|_{\H_K}^2=\sum_j\frac{b_j^2}{\eta_j}.$$
-:::
-
-Here the expansion has no component in $\ker T_K$ and defines its canonical continuous representative.
-
-- The functions $\sqrt{\eta_j}e_j$ form an orthonormal basis of $\H_K$.
-- Small $\eta_j$ make a direction [expensive]{.red} in RKHS norm.
-- This explains why regularisation suppresses some directions before others.
-- Belonging to $L^2(\rho)$ alone only requires $\sum_j b_j^2<\infty$.
-
-::: {.notes}
-The iff is among functions with the stated positive-eigenfunction expansion,
-not all of L2 without excluding its null space. Full support identifies
-continuous representatives uniquely. Uniform convergence of f's series
-follows from Cauchy--Schwarz and the uniformly vanishing diagonal Mercer tail.
-This gives a second analytic description of smoothness, in addition to derivatives.
-:::
-
-## The spectrum of $\min(s,t)$
-
-For $\rho$ uniform on $[0,1]$, the kernel has
-
-::: {.eqbox}
-$$e_j(t)=\sqrt2\sin\big((j-\tfrac12)\pi t\big),\qquad
-\eta_j=\frac{1}{(j-\tfrac12)^2\pi^2},\quad j\geq1.$$
-:::
-
-Consequently,
-$$\hnorm f^2=\sum_{j\geq1}(j-\tfrac12)^2\pi^2 b_j^2
-=\int_0^1|f'(t)|^2\,dt.$$
-
-- Higher-frequency components receive a quadratic penalty.
-- The boundary conditions are $e_j(0)=0$ and $e_j'(1)=0$.
-- The second condition arises from the **operator eigenproblem**, not from a requirement that every RKHS function have derivative zero at one.
-
-::: {.notes}
-Optional derivation, about 3 minutes: h=T_K e equals integral_0^t s e(s) ds
-+t integral_t^1 e(s) ds. Thus h'=integral_t^1 e(s) ds and h''=-e(t).
-If h=eta e, then e''=-e/eta, e(0)=0 and e'(1)=0. The sine solutions
-have angular frequencies (j-1/2)pi and L2 normalisation sqrt(2).
-The derivative family sqrt(2)cos((j-1/2)pi t) is an L2 orthonormal basis,
-so Parseval gives the norm identity. General f in H need not have a
-pointwise derivative at 1. This avoids imposing a false extra boundary condition.
-:::
-
-## Population ridge: the same filtering principle
-
-Let $Y=f_0(X)+\varepsilon$, $X\sim\rho$, $\E[\varepsilon\mid X]=0$, and $\E[Y^2]<\infty$.
-
-The population target is
-$$f_\lambda^{\mathrm{pop}}=\arg\min_{f\in\H_K}
-\{\E[(Y-f(X))^2]+\lambda\|f\|_{\H_K}^2\}.$$
-
-If $\theta_j=\langle f_0,e_j\rangle_{L^2(\rho)}$, then
-
-::: {.eqbox colour="purple"}
-$$f_\lambda^{\mathrm{pop}}=\sum_j
-\frac{\eta_j}{\eta_j+\lambda}\theta_j e_j.$$
-:::
-
-Any component of $f_0$ in $\ker T_K$ is unlearnable in this space.
-
-::: {.notes}
-The irreducible noise term is constant in f. Minimise each
-(theta_j-b_j)^2+lambda b_j^2/eta_j. The result belongs to H because
-sum b_j^2/eta_j=sum eta_j theta_j^2/(eta_j+lambda)^2
-<= (1/(4lambda))sum theta_j^2 < infinity. This also establishes existence;
-strict convexity gives uniqueness. f0 only needs to be in L2, not in H.
-The null component contributes a constant approximation error.
-:::
-
-## Empirical and population spectra
-
-| Object | Eigenvalues | Shrinkage |
-|:--|:--|:--|
-| Gram matrix $G$ | $\mu_j$ | $\mu_j/(\mu_j+n\lambda)$ |
-| Normalised Gram matrix $G/n$ | $\mu_j/n$ | $(\mu_j/n)/(\mu_j/n+\lambda)$ |
-| Integral operator $T_K$ | $\eta_j$ | $\eta_j/(\eta_j+\lambda)$ |
-
-::: {.box title="Same algebra; different statistical objects"}
-The empirical spectrum depends on the sample. Population eigenvalues are not known merely because a Gram matrix has been diagonalised.
-:::
-
-The population effective dimension is
-$$\mathcal N(\lambda)=\sum_j\frac{\eta_j}{\eta_j+\lambda}.$$
-It is finite here since $\sum_j\eta_j=\int K(x,x)\,d\rho(x)<\infty$.
-
-## Why approximate a kernel matrix?
-
-- Exact dense KRR becomes costly as $n$ grows.
-- If many eigenvalues are much smaller than $n\lambda$, they contribute little to fitted values.
-- A rank-$r$ approximation can retain the directions most relevant at the chosen penalty.
-
-::: {.eqbox title="Ideal spectral truncation"}
-$$G_r=\sum_{j=1}^r\mu_j u_ju_j^\top,\qquad
-S_{\lambda,r}=\sum_{j=1}^r\frac{\mu_j}{\mu_j+n\lambda}u_ju_j^\top.$$
-:::
-
-With eigenvalues ordered decreasingly, $\|S_\lambda-S_{\lambda,r}\|_{\mathrm{op}}
-=\mu_{r+1}/(\mu_{r+1}+n\lambda)$ for $r<n$.
-
-**Caveat:** computing a full eigendecomposition first does not avoid the original dense cost.
-
-## Nyström approximation: use a small set of landmarks
-
-Choose $r\ll n$ landmarks $z_1,\ldots,z_r$ and form
-
-$$C_{ij}=K(x_i,z_j),\qquad W_{ab}=K(z_a,z_b).$$
-
-::: {.eqbox colour="purple"}
-$$\widetilde G=CW^\dagger C^\top=ZZ^\top,
-\qquad Z=C(W^\dagger)^{1/2}.$$
-:::
-
-- $W^\dagger$ is the Moore–Penrose pseudoinverse; $\widetilde G\succeq0$.
-- Fit feature ridge: $(Z^\top Z+n\lambda I_r)\beta=Z^\top y$.
-- New features are $z(x)^\top=c(x)^\top(W^\dagger)^{1/2}$, where $c_a(x)=K(x,z_a)$.
-- Storage is $O(nr)$; factorisation and fitting cost $O(nr^2+r^3)$, in addition to kernel evaluations.
-
-::: {.notes}
-This is ridge in the landmark span with the inherited RKHS norm. The
-projected kernel is c(x)^T Wdagger c(z). Explain Wdagger by inverting only
-positive eigenvalues; finite-precision implementations need an explicit
-threshold. Poorly chosen landmarks can miss important directions: no
-approximation guarantee has been claimed here. Include O(r^3) for the W
-eigendecomposition. One can keep only its positive eigenspace for fewer features.
-:::
-
-## Exercise: quantify a spectral approximation
-
-::: {#exr-kernel-truncation name="Regularisation sets an approximation scale" block-style="5"}
-Let $\widehat y=S_\lambda y$ and $\widehat y_r=S_{\lambda,r}y$.
-
-1. Prove the displayed operator-norm identity for spectral truncation.
-2. Deduce a bound on $\|\widehat y-\widehat y_r\|_2$ in terms of $\mu_{r+1}$, $n\lambda$ and $\|y\|_2$.
-3. For $0<\delta<1$, give a sufficient condition on $\mu_{r+1}$ ensuring this error is at most $\delta\|y\|_2$.
-4. Why is this insufficient to guarantee the same bound for an arbitrary Nyström approximation or for predictions at unseen inputs?
-:::
-
-::: {.notes}
-About 8 minutes. The difference is diagonal in U, so its operator norm is
-the largest omitted shrinkage weight. Error <= mu_{r+1}/(mu_{r+1}+n lambda)
-times ||y||. The sufficient and equivalent worst-case condition is
-mu_{r+1} <= delta n lambda/(1-delta). Arbitrary landmarks do not recover
-the leading eigenspace; the bound only concerns the n training predictions.
-:::
-
-# 5. Gaussian process regression {section-time="30"}
+# 4. Gaussian process regression {section-time="30"}
 
 ## From random coefficients to random functions
 
@@ -1359,7 +1091,7 @@ For a nonzero prior mean, replace y by y-m_X and add m(x_*) to the
 posterior mean. The covariance formulas are unchanged.
 :::
 
-## Conditioning gives the posterior prediction
+## Conditioning gives the posterior prediction {.scrollable}
 
 ::: {#prp-kernel-gp-posterior name="Gaussian process posterior" block-style="6"}
 Given $\mathcal D=\{(x_i,y_i)\}_{i=1}^n$ and fixed model hyperparameters,
@@ -1374,18 +1106,57 @@ s_{\mathcal D}^2(x_*)&=K(x_*,x_*)-k_*^\top A^{-1}k_*.
 The posterior covariance at any two inputs is
 $$c_{\mathcal D}(x,z)=K(x,z)-k_x^\top A^{-1}k_z.$$
 
+:::: {#proof-kernel-gp-posterior .proofbox block-style="6"}
+The training inputs and hyperparameters are fixed, so conditioning on
+$\mathcal D$ amounts to conditioning on $y$. For $x\in\X$, write
+$k_x=(K(x_i,x))_{i=1}^n$ and define the **residual**
+$$R(x)=f(x)-k_x^\top A^{-1}y.$$
+
+1. **The residual is independent of the observations.** For any finite set
+   $z_1,\ldots,z_m$, the vector $(R(z_1),\ldots,R(z_m),y)$ is centred and
+   jointly Gaussian: it is a linear transformation of jointly Gaussian
+   function values and observation noise. Moreover,
+   $$\operatorname{Cov}(R(x),y)
+   =k_x^\top-k_x^\top A^{-1}A=0.$$
+   For jointly Gaussian vectors, [zero cross-covariance implies
+   independence]{.purple}. Thus the entire residual vector is independent of $y$.
+
+2. **Compute the residual covariance.** Using $A=A^\top$ and
+   $\operatorname{Cov}(y)=A$,
+   $$\begin{aligned}
+   \operatorname{Cov}(R(x),R(z))
+   &=K(x,z)-2k_x^\top A^{-1}k_z
+     +k_x^\top A^{-1}AA^{-1}k_z\\
+   &=K(x,z)-k_x^\top A^{-1}k_z
+     =c_{\mathcal D}(x,z).
+   \end{aligned}$$
+
+3. **Condition on the observed responses.** In the decomposition
+   $$f(x)=k_x^\top A^{-1}y+R(x),$$
+   the first term becomes deterministic, while the residual vector retains
+   its centred Gaussian distribution. Hence every finite collection of
+   posterior evaluations is jointly Gaussian, with mean
+   $m_{\mathcal D}(x)=k_x^\top A^{-1}y$ and covariance $c_{\mathcal D}$.
+
+::: {.eqbox colour="purple"}
+$$f\mid\mathcal D\sim\operatorname{GP}(m_{\mathcal D},c_{\mathcal D}).$$
+:::
+
+Taking a single input $x_*$ gives the stated normal distribution, with
+$s_{\mathcal D}^2(x_*)=c_{\mathcal D}(x_*,x_*)$.
+::::
+
 ::: {.notes}
-Derive the conditioning formula rather than requiring it from the inference
-course. Put r=f(x_*)-k_*^T A^{-1}y. The joint vector (r,y) is Gaussian and
-Cov(r,y)=k_*^T-k_*^T A^{-1}A=0, so r is independent of y.
-Its mean is zero and variance is K(x_*,x_*)-k_*^T A^{-1}k_*.
-Conditioning on y therefore gives the displayed normal distribution.
-The covariance expression follows by the same residual argument at two inputs.
+To justify Gaussian independence, let C be the residual covariance matrix.
+The joint characteristic function of the residual vector and y is
+exp[-(u^T C u+v^T A v)/2], which factorises into the two marginal
+characteristic functions. This also covers singular residual covariances;
+no density for the residual vector is required.
 For computation, factor A=LL^T, solve for alpha, and compute
 s^2=K(x_*,x_*)-||L^{-1}k_*||_2^2. No explicit inverse is needed.
 :::
 
-## The connection to kernel ridge regression is exact
+## The connection to kernel ridge regression is exact {#slide-d77be7dd0483445e}
 
 Compare the two predictors using the **same kernel** $K$:
 
@@ -1559,7 +1330,7 @@ vanishes. No claim of RKHS norm convergence when f0 lies outside H.
 
 ## Reading
 
-- The Machine Learning course notes, **classes 20–23**: kernels, RKHS, kernel algebra and KRR.
+- The [Machine Learning course notes](https://nnrivera.github.io/teaching/machinelearning_2026/), **classes 20–23**: an undergraduate course offering introductory material and exercises on kernels, RKHS, kernel algebra and KRR.
 - Aronszajn (1950), [*Theory of Reproducing Kernels*](https://doi.org/10.1090/S0002-9947-1950-0051437-7): the foundational correspondence.
 - Schölkopf, Herbrich and Smola (2001), [*A Generalized Representer Theorem*](https://alex.smola.org/papers/2001/SchHerSmo01.pdf): the finite representation of regularised minimisers.
 - Sejdinovic and Gretton (2012), [*What is an RKHS?*](https://www2.stat.duke.edu/~st118/sta941/rkhs-fundamentals.pdf): functional-analytic background and spectral descriptions.
