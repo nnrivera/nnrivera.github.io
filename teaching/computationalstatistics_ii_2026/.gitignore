@@ -1,9 +1,75 @@
-/.quarto/
+# Quarto caches and local instruction previews
+.quarto/
 **/*.quarto_ipynb
+.ipynb_checkpoints/
+AGENTS.html
+AGENTS_files/
+
+# Assessment sources are kept locally
 /homeworks/
+
+# Local lecture commands
+/README.md
+
+# Python caches and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# R session state
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# LaTeX build intermediates; keep .tex sources and finished PDFs
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.run.xml
+*.bbl
+*.blg
+
+# Local whiteboard recovery and unfinished atomic writes
+# Saved annotation catalogues, drawings and previews remain trackable.
+.source-backups/
+.uv-*
+
+# Local presenter copies; student HTML and its assets remain trackable
+/lectures/*_draft.html
+/lectures/*_draft_files/
+/lectures/*_teaching.html
+/lectures/*_teaching_files/
 
 # Local theme tutorial and generated preview files
 /lectures/lecture_test.qmd
 /lectures/lecture_test.html
 /lectures/lecture_test.pdf
 /lectures/lecture_test_files/
+
+# Scratch work and exported source bundles
+/work/
+/lecture_*_minimal.zip
+/quarto-uv-template.zip
+
+# Editor recovery files and operating-system metadata
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
