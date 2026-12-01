@@ -1,13 +1,14 @@
 <script>
-// Centre the body of level-two slides, leaving their heading in normal flow.
+// Centre regular slide bodies at any configured slide level.
 (() => {
   function initialise() {
     const reveal = window.Reveal;
     if (!reveal) return;
     for (const slide of document.querySelectorAll('.reveal .slides section.slide')) {
+      if (!slide.classList.contains('uv-slide-heading')) continue;
       if (slide.classList.contains('scrollable')) continue;
       if (!reveal.getConfig().center && !slide.classList.contains('center')) continue;
-      const heading = slide.querySelector(':scope > h2');
+      const heading = slide.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6');
       if (!heading || slide.classList.contains('uv-centred-slide')) continue;
 
       const frame = document.createElement('div');

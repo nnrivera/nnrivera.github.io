@@ -1,0 +1,5 @@
+name: UVWhiteboards
+script:
+  - vendor/snapdom-3.8.3.min.js
+  - whiteboards.js
+stylesheet: whiteboards.css

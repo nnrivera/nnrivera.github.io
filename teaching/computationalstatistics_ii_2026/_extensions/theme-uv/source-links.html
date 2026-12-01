@@ -1,0 +1,22 @@
+<script>
+// A single control stays above the footer, including on scrollable slides.
+(() => {
+  const reveal = window.Reveal;
+  const link = document.querySelector('a.uv-source-link');
+  if (!reveal || !link) return;
+  const fallback = link.getAttribute('href');
+  reveal.getRevealElement().append(link);
+
+  function update() {
+    const slide = reveal.getCurrentSlide();
+    const source = slide?.getAttribute('data-uv-source-href') ||
+      slide?.querySelector('.uv-source-marker')?.getAttribute('data-uv-source-href') || fallback;
+    link.setAttribute('href', source);
+    link.title = `Open in VS Code: ${decodeURIComponent(source.slice('vscode://file'.length))}`;
+    link.setAttribute('aria-label', link.title);
+  }
+  reveal.on('ready', update);
+  reveal.on('slidechanged', update);
+  if (reveal.isReady()) update();
+})();
+</script>

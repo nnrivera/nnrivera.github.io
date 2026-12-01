@@ -1,5 +1,6 @@
 -- Run after Quarto renders theorem titles, so its numbering remains authoritative.
--- Enable in document/project YAML with: exercise-list: true
+-- Enable under format: theme-uv-revealjs: in document/project YAML.
+-- Quarto merges the selected format's exercise-list option into doc.meta.
 
 local function exercise_title(div)
   local title = nil
@@ -91,9 +92,9 @@ function Pandoc(doc)
     section_id = 'exercise-list-section-' .. suffix
   end
   doc.blocks:insert(pandoc.Header(1, 'Exercise list',
-    pandoc.Attr(section_id, {'unnumbered'})))
+    pandoc.Attr(section_id, {'unnumbered', 'uv-section-heading'})))
   doc.blocks:insert(pandoc.Header(slide_level, 'Exercises',
-    pandoc.Attr(index_id, {'scrollable', 'unnumbered'})))
+    pandoc.Attr(index_id, {'scrollable', 'unnumbered', 'uv-slide-heading'})))
   doc.blocks:insert(pandoc.Div({pandoc.BulletList(items)},
     pandoc.Attr('', {'exercise-index', 'nonincremental'})))
   return doc

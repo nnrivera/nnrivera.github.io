@@ -1,8 +1,11 @@
 project:
   type: default
+  render:
+    - "**/*.{qmd,ipynb,md,Rmd}"
+    # The bundled template is a separate Quarto project.
+    - "!quarto-uv-template/"
 
 format:
   revealjs:
     theme:
       - simple
-      - theme.scss

@@ -1,0 +1,230 @@
+```{ojs}
+//| echo: false
+//| output: false
+
+lecture4TreeView = (showCuts = false) => {
+  const points = lecture4TreeData;
+  const blue = '#0f4494', purple = '#7d3c98', red = '#be2832';
+  const mean = data => data.reduce((sum, p) => sum + p.y, 0) / data.length;
+  const mse = (data, predict) => data.reduce((sum, p) => sum + (p.y-predict(p))**2, 0) / data.length;
+  const overallMean = mean(points);
+  const meanMse = mse(points, () => overallMean);
+  const nodes = [
+    {id:'root', x:330, y:72, width:225, label:'x₁ ≤ 0.45?', condition:'No previous condition', test:p=>true, path:[], colour:blue},
+    {id:'left', x:185, y:238, width:225, label:'x₂ ≤ 0.60?', condition:'x₁ ≤ 0.45', test:p=>p.x1<=.45, path:['root-left'], colour:purple},
+    {id:'r3', x:495, y:238, width:180, label:'R₃', condition:'x₁ > 0.45', test:p=>p.x1>.45, path:['root-r3'], colour:red},
+    {id:'r1', x:90, y:405, width:180, label:'R₁', condition:'x₁ ≤ 0.45 and x₂ ≤ 0.60', test:p=>p.x1<=.45 && p.x2<=.60, path:['root-left','left-r1'], colour:blue},
+    {id:'r2', x:285, y:405, width:180, label:'R₂', condition:'x₁ ≤ 0.45 and x₂ > 0.60', test:p=>p.x1<=.45 && p.x2>.60, path:['root-left','left-r2'], colour:purple},
+  ];
+  nodes.forEach(node => {
+    node.points = points.filter(node.test);
+    node.leaf = node.id.startsWith('r') && node.id !== 'root';
+    node.prediction = mean(node.points);
+    node.mse = mse(node.points, () => node.prediction);
+  });
+  const leaves = nodes.filter(node => node.leaf);
+  const treeMse = mse(points, point => leaves.find(node => node.test(point)).prediction);
+  const root = html`<div class="lecture4-tree-view" data-show-cuts="${showCuts}">
+    <style>
+      .lecture4-tree-view {max-width:1380px;margin:0 auto;font-family:inherit;}
+      .lecture4-tree-view .tree-panels {display:grid;grid-template-columns:45% 55%;align-items:center;gap:0;}
+      .lecture4-tree-view .tree-panel {position:relative;aspect-ratio:600/480;width:100%;}
+      .lecture4-tree-view .tree-edges {position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+      .lecture4-tree-view .tree-node {position:absolute;transform:translate(-50%,-50%);height:19%;border:2px solid #b7c1d2;border-radius:10px;background:#fff;color:#232754;font-family:inherit;font-size:24px;line-height:1.13;cursor:pointer;padding:7px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+      .lecture4-tree-view .tree-node:hover {background:#f2f5fb;}
+      .lecture4-tree-view .tree-node[aria-pressed="true"] {border:3px solid #0f4494;background:#eaf0fa;}
+      .lecture4-tree-view .node-detail {font-size:18px;color:#526078;}
+      .lecture4-tree-view .node-prediction {font-size:25px;font-weight:600;}
+      .lecture4-tree-view .tree-database {width:94%;margin:auto;}
+      .lecture4-tree-view .tree-data-table {width:100%;margin:0;border-collapse:collapse;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;}
+      .lecture4-tree-view .tree-data-table th {font-weight:600;border-bottom:2px solid #94a3b8;}
+      .lecture4-tree-view .tree-data-table th,
+      .lecture4-tree-view .tree-data-table td {padding:4px 16px;text-align:right;}
+      .lecture4-tree-view .tree-data-table td {border-bottom:1px solid #e2e8f0;}
+      .lecture4-tree-view .tree-data-table tbody tr {transition:opacity 160ms,background-color 160ms;}
+      .lecture4-tree-view[data-show-cuts="false"] .tree-scatter {display:none;}
+      .lecture4-tree-view[data-show-cuts="true"] .tree-panel,
+      .lecture4-tree-view[data-show-cuts="true"] .tree-database,
+      .lecture4-tree-view[data-show-cuts="true"] .tree-comparison,
+      .lecture4-tree-view[data-show-cuts="true"] .tree-status {display:none;}
+      .lecture4-tree-view[data-show-cuts="true"] .tree-panels {display:block;}
+      .lecture4-tree-view .tree-scatter {display:block;width:100%;height:auto;}
+      .lecture4-tree-view .tree-status {text-align:center;font-size:24px;line-height:1.3;min-height:1.4em;margin:8px 0 0;color:#232754;}
+      .lecture4-tree-view .tree-comparison {display:flex;justify-content:center;align-items:baseline;gap:24px;flex-wrap:wrap;font-size:23px;line-height:1.3;margin:10px 0 0;color:#232754;}
+      .lecture4-tree-view .comparison-label {color:#526078;}
+      @media (max-width:700px) {
+        .lecture4-tree-view .tree-node {font-size:18px;gap:1px;}
+        .lecture4-tree-view .node-detail {font-size:13px;}
+        .lecture4-tree-view .node-prediction {font-size:19px;}
+        .lecture4-tree-view .tree-status {font-size:18px;}
+      }
+    </style>
+    <div class="tree-panels">
+      <div class="tree-panel" role="group" aria-label="Select a regression tree node">
+        <svg class="tree-edges" viewBox="0 0 600 480" aria-hidden="true"></svg>
+      </div>
+      <div class="tree-database">
+        <table class="tree-data-table" aria-label="Fifteen regression observations; selected rows satisfy the decisions leading to the selected node">
+          <thead><tr><th scope="col">i</th><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">y</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <svg class="tree-scatter" viewBox="0 0 740 525" role="img" aria-label="Fifteen observations in a two-dimensional input space; colour represents the numerical response">
+        <rect x="65" y="35" width="630" height="385" fill="#f8fafc"/>
+        <g class="tree-regions"></g>
+        <g class="tree-axes" fill="#526078" font-size="19"></g>
+        <g class="tree-cuts"></g>
+        <g class="tree-points"></g>
+        <g class="tree-region-labels" font-size="23" font-weight="600"></g>
+        <text x="380" y="470" text-anchor="middle" font-size="23" fill="#232754">x₁</text>
+        <text x="17" y="228" text-anchor="middle" transform="rotate(-90 17 228)" font-size="23" fill="#232754">x₂</text>
+        <g class="tree-legend"></g>
+      </svg>
+    </div>
+    <div class="tree-comparison" aria-label="Mean-only and regression tree comparison on all fifteen training observations">
+      <span>Overall mean ȳ = <strong class="overall-mean">${overallMean.toFixed(3)}</strong></span>
+      <span class="comparison-label">Training MSE:</span>
+      <span>mean-only <strong class="mean-mse">${meanMse.toFixed(3)}</strong></span>
+      <span>tree <strong class="tree-mse">${treeMse.toFixed(3)}</strong></span>
+    </div>
+    <p class="tree-status" role="status" aria-live="polite"></p>
+  </div>`;
+  root.dataset.overallMean = overallMean;
+  root.dataset.meanMse = meanMse;
+  root.dataset.treeMse = treeMse;
+  function svg(parent, tag, attributes, label) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    if (label !== undefined) element.textContent = label;
+    parent.append(element); return element;
+  }
+  const px = x => 65 + 630*x, py = y => 420 - 385*y;
+  function responseColour(value) {
+    const stops = [[15,68,148],[125,60,152],[190,40,50]];
+    const t = Math.max(0, Math.min(1, value/14))*2;
+    const i = Math.min(1, Math.floor(t)), fraction = t-i;
+    return `rgb(${stops[i].map((v,k)=>Math.round(v*(1-fraction)+stops[i+1][k]*fraction)).join(',')})`;
+  }
+  const edges = [
+    {id:'root-left', from:'root', to:'left', label:'Yes', lx:235, ly:157},
+    {id:'root-r3', from:'root', to:'r3', label:'No', lx:440, ly:157},
+    {id:'left-r1', from:'left', to:'r1', label:'Yes', lx:110, ly:328},
+    {id:'left-r2', from:'left', to:'r2', label:'No', lx:258, ly:328},
+  ];
+  const edgesGroup = root.querySelector('.tree-edges');
+  edges.forEach(edge => {
+    const a = nodes.find(node=>node.id===edge.from), b = nodes.find(node=>node.id===edge.to);
+    svg(edgesGroup, 'line', {x1:a.x,y1:a.y+46,x2:b.x,y2:b.y-46,stroke:'#b7c1d2','stroke-width':2,'data-edge':edge.id});
+    svg(edgesGroup, 'text', {x:edge.lx,y:edge.ly,'text-anchor':'middle',fill:'#526078','font-size':21},edge.label);
+  });
+  const panel = root.querySelector('.tree-panel');
+  nodes.forEach(node => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'tree-node'; button.dataset.node = node.id;
+    button.style.left = `${node.x/6}%`; button.style.top = `${node.y/4.8}%`;
+    button.style.width = `${node.width/6}%`; button.setAttribute('aria-pressed','false');
+    const label = document.createElement('span'); label.textContent = node.label; button.append(label);
+    if (node.leaf) {
+      const prediction = document.createElement('span'); prediction.className = 'node-prediction';
+      prediction.style.color = node.colour; prediction.textContent = `ŷ = ${node.prediction.toFixed(2)}`;
+      button.append(prediction);
+    }
+    const count = document.createElement('span'); count.className = 'node-detail';
+    count.textContent = `${node.points.length} observations`; button.append(count);
+    button.setAttribute('aria-label',`${node.leaf?'Leaf':'Decision node'} ${node.label}; ${node.points.length} observations${node.leaf?`; prediction ${node.prediction.toFixed(2)}`:''}`);
+    button.addEventListener('click',()=>select(node));
+    button.addEventListener('keydown',event=>{if (event.key==='Enter'||event.key===' ') event.stopPropagation();});
+    panel.append(button);
+  });
+  const axes = root.querySelector('.tree-axes');
+  for (const value of [0,.2,.4,.6,.8,1]) {
+    svg(axes,'line',{x1:px(value),x2:px(value),y1:420,y2:427,stroke:'#94a3b8'});
+    svg(axes,'text',{x:px(value),y:448,'text-anchor':'middle'},value.toFixed(1));
+    svg(axes,'text',{x:53,y:py(value)+6,'text-anchor':'end'},value.toFixed(1));
+  }
+  const circles = points.map(point => {
+    const element = svg(root.querySelector('.tree-points'),'circle',{
+      cx:px(point.x1),cy:py(point.x2),r:9,fill:responseColour(point.y),
+      stroke:'white','stroke-width':2,'data-point':point.id,
+      style:'transition:fill 160ms,opacity 160ms,r 160ms',
+    });
+    svg(element,'title',{},`Observation ${point.id}: x₁=${point.x1.toFixed(3)}, x₂=${point.x2.toFixed(3)}, y=${point.y.toFixed(3)}`);
+    return {point,element};
+  });
+  const rows = points.map(point => {
+    const row = document.createElement('tr'); row.dataset.record = point.id;
+    for (const value of [point.id,point.x1.toFixed(3),point.x2.toFixed(3),point.y.toFixed(3)]) {
+      const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+    }
+    root.querySelector('.tree-data-table tbody').append(row);
+    return {point,row};
+  });
+  const legend = root.querySelector('.tree-legend');
+  svg(legend,'text',{x:177,y:501,'text-anchor':'end','font-size':19,fill:'#526078'},'Response y');
+  for (let i=0;i<80;i++) svg(legend,'rect',{x:194+i*3,y:486,width:3.1,height:12,fill:responseColour(14*i/79)});
+  for (const value of [0,7,14]) svg(legend,'text',{x:194+240*value/14,y:519,'text-anchor':'middle','font-size':16,fill:'#526078'},value);
+  const regions = [
+    {id:'r1',x:0,y:0,width:.45,height:.6,colour:blue,label:'R₁',lx:.36,ly:.12},
+    {id:'r2',x:0,y:.6,width:.45,height:.4,colour:purple,label:'R₂',lx:.08,ly:.92},
+    {id:'r3',x:.45,y:0,width:.55,height:1,colour:red,label:'R₃',lx:.91,ly:.91},
+  ];
+  if (showCuts) {
+    regions.forEach(region => {
+      svg(root.querySelector('.tree-regions'),'rect',{x:px(region.x),y:py(region.y+region.height),width:region.width*630,height:region.height*385,fill:region.colour,opacity:.07,'data-region':region.id});
+      svg(root.querySelector('.tree-region-labels'),'text',{x:px(region.lx),y:py(region.ly),fill:region.colour,'text-anchor':'middle'},region.label);
+    });
+    const cuts = root.querySelector('.tree-cuts');
+    svg(cuts,'line',{x1:px(.45),x2:px(.45),y1:py(0),y2:py(1),stroke:blue,'stroke-width':3,'data-cut':'x1'});
+    svg(cuts,'line',{x1:px(0),x2:px(.45),y1:py(.6),y2:py(.6),stroke:purple,'stroke-width':3,'data-cut':'x2'});
+    const queries = [
+      {id:'x1',x:px(.45)+15,y:50,width:190,label:'x₁ ≤ 0.45?',colour:blue,
+       line:{x1:px(.45),y1:79,x2:px(.45)+15,y2:79}},
+      {id:'x2',x:px(.02),y:py(.6)+15,width:190,label:'x₂ ≤ 0.60?',colour:purple,
+       line:{x1:px(.02)+95,y1:py(.6),x2:px(.02)+95,y2:py(.6)+15}},
+    ];
+    for (const query of queries) {
+      svg(cuts,'line',{...query.line,stroke:query.colour,'stroke-width':2});
+      svg(cuts,'rect',{x:query.x,y:query.y,width:query.width,height:40,rx:6,
+        fill:'white',stroke:query.colour,'stroke-width':2,'data-query':query.id});
+      svg(cuts,'text',{x:query.x+query.width/2,y:query.y+27,'text-anchor':'middle',
+        'font-size':23,fill:query.colour},query.label);
+    }
+  }
+  function select(node) {
+    root.dataset.selectedNode = node.id;
+    root.dataset.selectedCount = node.points.length;
+    root.querySelectorAll('.tree-node').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.node===node.id)));
+    circles.forEach(({point,element})=>{
+      const active = node.test(point);
+      element.dataset.selected = String(active);
+      element.setAttribute('fill',active?responseColour(point.y):'#cbd5e1');
+      element.setAttribute('opacity',active?'1':'.32');
+      element.setAttribute('r',active?'10':'7');
+    });
+    rows.forEach(({point,row})=>{
+      const active = node.test(point);
+      row.dataset.selected = String(active);
+      row.style.backgroundColor = active?`${node.colour}14`:'transparent';
+      row.style.opacity = active?'1':'.3';
+    });
+    edges.forEach(edge=>{
+      const line = root.querySelector(`[data-edge="${edge.id}"]`), active = node.path.includes(edge.id);
+      line.setAttribute('stroke',active?blue:'#b7c1d2'); line.setAttribute('stroke-width',active?'3':'2');
+    });
+    root.querySelectorAll('[data-region]').forEach(region=>{
+      const active = node.id==='root'||node.id===region.dataset.region||(node.id==='left'&&region.dataset.region!=='r3');
+      region.setAttribute('opacity',active?'.09':'.025');
+    });
+    root.querySelector('.tree-status').textContent = `${node.condition} · ${node.points.length} of 15 observations${node.leaf?` · prediction ŷ = ${node.prediction.toFixed(2)} · leaf MSE = ${node.mse.toFixed(3)}`:''}`;
+    root.querySelector('.tree-scatter').setAttribute('aria-label',`${showCuts?'Recursive partition and':'Input space and'} fifteen observations. ${node.points.length} highlighted: ${node.condition}.${node.leaf?` Leaf prediction ${node.prediction.toFixed(2)}.`:''}`);
+  }
+  select(nodes[0]);
+  return root;
+}
+```
+
+```{ojs}
+//| echo: false
+
+lecture4TreeExplorer = lecture4TreeView(false)
+```

@@ -14,13 +14,15 @@ With `_extensions/theme-uv` in the project, use this YAML in a lecture `.qmd`:
 
 ```yaml
 ---
-course: "DOCE-202 Computational Statistics II"
-title: "Unit 1: Advanced Optimization"
+title: "Unit 1: Advanced Optimisation"
 subtitle: "Gradient methods and Newton’s method"
 author: "Nicolás Rivera"
-exercise-list: true
 format:
   theme-uv-revealjs:
+    course: "DOCE-202 Computational Statistics II"
+    mode: clean
+    title-layout: lecture
+    exercise-list: true
     slide-level: 2
     width: 1600
     height: 900
@@ -29,6 +31,31 @@ format:
     toc-depth: 1
 ---
 ```
+
+All **theme-specific YAML** belongs under `format: theme-uv-revealjs:`, in
+both lecture front matter and project `_quarto.yml` files:
+
+| Theme option | Purpose | Default |
+|---|---|---|
+| `mode` | Choose `draft` for editing, `teaching` for presenting, or `clean` / `annotated` for students. | `clean` |
+| `title-layout` | Select the `lecture` or `talk` opening. | `lecture` |
+| `course` | Course label on the lecture opening. | Omitted |
+| `venue` | Event or venue on the talk opening. | Omitted |
+| `exercise-list` | Append the automatic exercise index. | `false` |
+| `title-logo`, `title-wordmark` | Optional title-page image paths. | Omitted |
+| `title-logo-alt`, `title-wordmark-alt` | Alternative text for those images. | Empty |
+
+Standard document metadata such as `title`, `subtitle`, `author`, `date`,
+`date-format` and `lang` stays at the top level. Standard Reveal.js settings
+such as `fontsize`, `slide-level`, `center`, `toc`, `width` and `height` can
+share the format block, as above. Block attributes such as `block-style` and
+`section-time` stay on their Markdown blocks and headings.
+
+To switch themes, replace the `theme-uv-revealjs` format entry with the new
+format and its settings. All UV-only YAML then goes with that entry; the
+document title, authors and other shared metadata remain available.
+Quarto merges the selected format's options into the metadata passed to its
+filters and templates, so no additional nested configuration object is needed.
 
 Run `quarto preview lecture_1.qmd` while editing, or `quarto render lecture_1.qmd`
 to produce the HTML. The dimensions above match the current lecture; change
@@ -40,6 +67,316 @@ Set `subtitle: "..."` in the lecture metadata to display it between the title an
 author. Omit it (or use `subtitle: ""`) for no subtitle and no extra space. Other slides
 show the author on the left of the footer, the presentation title in the middle,
 and the slide number on the right. The footer is hidden on the title page.
+
+### Draft, teaching, clean and annotated modes
+
+| Mode | Intended use | Speaker View and notes | Section timer | Edit slide links |
+|---|---|---|---|---|
+| `draft` | Editing the working draft | Available | Available | Shown |
+| `teaching` | Presenting the lecture | Available | Available | Omitted |
+| `clean` | Original slides for students | Disabled; notes removed from the HTML | Omitted | Omitted |
+| `annotated` | Slides with saved annotations and whiteboards for students | Disabled; notes removed from the HTML | Omitted | Omitted |
+
+`clean` is the default when `mode` is omitted. Both student modes remove `.notes` blocks
+(including those in included files) and `data-notes` attributes during rendering.
+They also disable the Reveal notes plugin, its **S** shortcut and the Speaker
+View menu entry before Reveal starts. Ordinary slide navigation, fullscreen,
+overview and PDF export remain available. Neither student mode has section timing,
+whiteboard buttons, drawing controls or a laser pointer. `clean` contains only
+the original slides, with no saved drawing payload. In `annotated`, each original
+slide is followed by its saved annotations, then its whiteboard if one exists,
+before the next original slide. The drawings are read-only and long boards scroll.
+The former `production` mode has been removed; use `clean` or `annotated`.
+
+Saved drawings appear only in `teaching` and `annotated` modes. `draft` keeps the
+original slides, speaker notes and source links, with no saved drawings,
+whiteboard buttons or laser controls.
+
+Set `mode` inside the **theme's format block**:
+
+```yaml
+---
+title: "Unit 1: Advanced Optimisation"
+format:
+  theme-uv-revealjs:
+    mode: draft
+    slide-level: 2
+---
+```
+
+In `draft` mode, an **Edit slide** link appears at the bottom left, just above
+the author bar. It opens the original `.qmd` in VS Code at the slide heading's
+line. Section dividers are linked too; slides introduced by a horizontal rule
+link to that rule. Headings in included files link to those files. Repeated
+headings are matched in source order; headings inside code examples are ignored.
+The title page, contents and other automatically generated slides open the main
+document at line 1. Links are hidden during printing and PDF export.
+
+Use `mode: teaching` for your presenting copy: it retains your notes and speaker
+tools while omitting the editing links, local source paths and source-link
+script. Use `mode: clean` or `mode: annotated` for student copies. Render again after changing
+mode; changing the YAML does not alter HTML that has already been generated.
+Invalid mode names stop rendering with an explanatory error.
+
+You can set the same nested `format: theme-uv-revealjs: mode:` option in
+`_quarto.yml` for the project. For a single render, command-line metadata can
+override the active format without editing the saved YAML:
+
+```bash
+quarto preview lectures/lecture_1.qmd -M mode:draft
+quarto preview lectures/lecture_1.qmd -M mode:teaching
+quarto render lectures/lecture_1.qmd -M mode:clean
+quarto render lectures/lecture_1.qmd -M mode:annotated --output lecture_1_annotated.html
+```
+
+The links use VS Code's [file-and-line URI format](https://code.visualstudio.com/docs/configure/command-line#_opening-vs-code-with-urls)
+and require VS Code on the machine where the presentation is viewed. The browser
+may ask to open the application on the first click. Re-render after changing
+the source so line numbers stay current; draft links contain the absolute local
+paths from the rendering machine.
+
+### Whiteboards during teaching
+
+Start an authoring session from the project root (Quarto and Python 3.9+ on
+Linux/macOS; Python uses only its standard library):
+
+```bash
+python3 _extensions/theme-uv/teach.py lectures/lecture_3.qmd
+```
+
+This renders `mode: teaching` into a temporary directory, starts a server on
+`127.0.0.1`, and opens the deck. Your published HTML is kept separate. Keep the
+terminal running during class; press Ctrl+C afterwards. There is no automatic
+re-render or reload when IDs or drawings are saved. Restart the session to pick
+up other edits to the lecture. `--no-browser` prints the URL without opening it;
+`--mode draft` shows source links and hides drawings and drawing controls.
+`--port NUMBER` overrides the
+stable port chosen for this lecture. Use the same port and browser profile to
+recover an unsaved drawing after restarting.
+
+The **Whiteboards** icon (a board with a sine wave and two feet) sits at the
+bottom left, above the footer. In teaching mode, a **Laser pointer**
+icon sits directly below it. Click to turn the laser on and point at the live
+slide; click again or press **Escape** to turn it off. Slide controls and
+navigation still work. The laser is available even on slides without an
+annotation heading and does not require the teaching server. It creates no
+drawing, writes no files and is omitted from exports and student copies.
+Opening drawing mode switches it off.
+
+A red corner badge on **Whiteboards** shows the number of annotations
+attached to the current slide, including an unsaved annotation in teaching mode.
+It disappears when there are none; blank whiteboards are not included in this
+count. Its small menu offers **New annotation**,
+**New blank whiteboard**, and **All whiteboards**. Only the current slide's annotations
+appear beside the menu as large slide previews, about 250 × 140 pixels, in a
+single horizontal row. Up to four fit on wide screens; scroll sideways to see
+more without covering more of the slide vertically. Titles appear
+below the previews; the icon's tooltip and accessible label include their count.
+Click outside or press **Escape** to close the menu. **Tab** and **Enter**
+navigate and activate its controls without triggering slideshow shortcuts.
+On narrow screens, the annotations appear below the menu. Blank whiteboards are
+separate slides and do not appear in this preview row. **New blank whiteboard**
+creates one after the current slide and immediately opens that slide for writing.
+The title stays visible above the drawing area. Choose **Edit** on an existing
+board to continue writing directly in its slide.
+**All whiteboards** opens the full catalogue modal for the lecture. Imports and
+clean/annotated PDF exports are under **Whiteboard options** in that catalogue.
+The two board types have different places in the
+student decks:
+
+| Action | Teaching session | `clean` | `annotated` |
+|---|---|---|---|
+| **New annotation** | Freeze the visible slide, then draw over its image. Save multiple views of different control settings. | Omitted. | Each saved annotation becomes a read-only slide immediately after its original slide. |
+| **New blank whiteboard** | Open a new slide and draw beneath its title on one vertically expandable board per parent slide. **More space** adds space; drawing near the bottom extends it too. | Omitted. | A read-only, scrollable slide follows the original slide and all its annotations. |
+
+**New blank whiteboard** becomes **Go to whiteboard** once the slide has a blank
+board, including an unsaved one. This opens the board's slide during teaching.
+Importing or moving another blank board to that slide is also
+blocked. Annotations remain unrestricted. Existing boards remain editable.
+
+While an annotation is open, the bottom-left menu also offers **Save whiteboard**
+and **Delete**. On a blank whiteboard, that menu offers **Edit**
+and **Delete**. Once drawing mode is open, the menu offers only **Delete**;
+drawing and saving stay in the floating toolbar. Clicking a blank board's content
+also reopens its drawing controls during a teaching session. Deletion asks for confirmation,
+removes the selected drawing, and returns to its parent slide without creating
+a replacement. Students never receive save or delete controls.
+
+Students navigate saved drawings as ordinary slides in `annotated` mode and can
+scroll long boards. Both student modes omit the **Whiteboards** button and laser
+pointer entirely and contain no writing-server credentials.
+
+Annotations open directly over the slide at its presentation size. The frozen
+image and ink stay aligned as the window resizes. A compact floating toolbar
+holds the pen, highlighter, stroke eraser, selection tool, shapes, laser pointer,
+colours, widths, undo/redo, save and close controls.
+The colour button opens ten presets: black, grey, red, orange, yellow, green,
+teal, blue, purple and pink. A rainbow box labelled **More colours…** opens the
+full colour picker. The current colour is marked; pen and highlighter colours
+are remembered separately. **Escape** dismisses the colour choices without
+closing the drawing.
+Drag its dotted handle to move it out of the way, or focus the handle and use
+the arrow keys. **Whiteboard options** (the three dots) contains PNG, SVG and
+editable-copy downloads. Only blank boards have an editable title.
+Blank boards are edited inside their own
+slide, beneath its title, with the same floating tools. Their drawing area scrolls
+vertically while the title stays visible; **Scroll** supports touch devices.
+Saving preserves your position on a long board, and stopping drawing leaves you
+on that whiteboard slide. Moving to another slide while editing saves and closes
+the drawing controls; a failed save returns to the board so you can retry.
+
+The drawing tools work on both annotations and blank boards:
+
+| Control | Behaviour |
+|---|---|
+| **Highlighter** | Broad, translucent strokes; its colour is remembered separately from the pen colour. |
+| **Select / move** | Drag an area to select strokes and shapes, then drag the selection to move it. Drag a corner to resize it. Shift-click adds or removes items. |
+| **Shapes** | Choose a straight line, arrow, rectangle or circle/ellipse, then drag to draw it. |
+| **Laser pointer** | Point without adding ink, changing the saved drawing or appearing in exports. |
+| **Undo / Redo** | Undo and redo drawing, erasing, moving, resizing, paper changes and added space. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z also work. |
+
+With **Select / move** active, Delete/Backspace or **Delete selection** removes
+selected items; Ctrl/Cmd+A selects all. **Select all** is also under the three dots.
+Selection frames and resize handles are never exported. Shapes and highlighter
+strokes remain editable after saving or importing an editable copy.
+
+Blank boards additionally offer **Paper background** under the three dots:
+**Plain**, **Ruled** or **Squared**. The pattern continues down extended boards
+and appears in saved previews, PNG, SVG and student copies. **Go to top** and
+**Go to bottom** navigate the drawing area while keeping the slide title visible.
+Restart the local teaching session after updating the helper so it can save
+the new drawing types and paper settings.
+
+The **Close** (×) button asks whether to **Save** or **Delete** the annotation or
+blank whiteboard, including when reopening an unchanged saved drawing. **Save**
+writes changes to the lecture folder and closes the drawing controls; **Delete**
+removes the entire drawing, including its saved version, and returns to its parent
+slide. **Cancel** or **Escape** in this prompt returns to editing. Pressing
+**Escape** directly in the editor still saves and closes automatically.
+If saving or deletion fails, the editor stays open so you can retry or download
+your work. Saving an unchanged drawing does not create another revision.
+To continue, open **Whiteboards** on
+its parent slide and select the annotation, or navigate to a blank whiteboard's
+own slide and choose **Edit**. **All whiteboards** also lists both types.
+The current drawing's preview includes any unsaved ink, marked **Unsaved changes**,
+and replaces the saved version's card while you are editing it. There is no
+separate resume button. Opening another board asks whether to save, discard or
+cancel if there are changes. **Save whiteboard** writes to the lecture folder.
+**Save picture (PNG)** and **Download SVG** export the complete drawing; use SVG
+for a board too tall for a browser canvas. **Download editable copy** exports
+JSON that **Import editable copy** can restore as a separate board attached to
+the current slide. A saved board can be reopened and its original strokes edited.
+
+Unsaved work is also cached in this browser's IndexedDB where available; it is a
+recovery aid, not the permanent copy. The browser warns before closing a tab with
+unsaved changes. Save before ending class. A failed save leaves the drawing open
+so it can be retried or downloaded.
+
+Buttons and dialogs follow the document's top-level `lang`: English (including
+`en-GB`) and formal Spanish (including `es-CL`) are supported.
+
+#### Files and stable slide identities
+
+A lecture `lectures/lecture_3.qmd` owns the sibling folder
+`lectures/lecture_3_annotations/`:
+
+```text
+lecture_3_annotations/
+├── index.json                  Ordered catalogue and current revisions
+├── board-<unique-id>/
+│   ├── 1/
+│   │   ├── drawing.json         Editable strokes and dimensions
+│   │   ├── background.png       Frozen slide, for annotations only
+│   │   └── preview.svg          Complete read-only picture
+│   └── 2/                      A later save; revision 1 remains recoverable
+└── .source-backups/             Original QMD copies before assigning IDs
+```
+
+Deleting a drawing removes it from `index.json`; its old revision files remain
+as local recovery copies and are excluded from subsequent student renders.
+After updating the teaching helper, restart the session to load new server features.
+
+Keep this folder with the `.qmd`. Source backups are local recovery files and
+should not be published. Saves write a complete new revision before replacing
+the catalogue; concurrent tabs cannot overwrite a newer saved revision silently.
+
+When creating a board, an existing explicit `{#slide-id}` is reused. Otherwise,
+the helper adds a unique ID to that slide's source heading, preserving its other
+attributes. Included headings are updated in their original included file.
+Untitled slides introduced by `---` become an empty heading carrying the ID.
+The launcher records source positions and checks the source contents before
+writing; external changes cause an explanatory conflict instead of an overwrite.
+Generated title/contents/index slides do not have an authored heading, so the
+whiteboard icon is hidden on them. The icon requires a recognised source slide
+or a stored slide ID. Authored slides without an explicit ID still support
+annotation in a local teaching session; the helper assigns the ID when needed.
+
+Renaming or reordering a slide preserves its boards because its explicit ID
+stays with it. When duplicating a slide, give the copy a new ID. A changed slide
+is labelled **Earlier slide version** in the catalogue; its saved annotation
+keeps the original frozen image. Boards whose parent was removed remain in the
+teaching catalogue, labelled **Original slide missing**, and can be moved to a
+current slide. Orphaned boards are omitted from annotated student decks.
+
+#### Publish and export
+
+After saving, render either student version. Use separate filenames to keep both:
+
+```bash
+quarto render lectures/lecture_3.qmd -M mode:clean
+quarto render lectures/lecture_3.qmd -M mode:annotated --output lecture_3_annotated.html
+```
+
+Only the annotated version embeds saved previews. Publish the HTML and its ordinary
+Quarto supporting assets. Students need no Python, local server, annotation
+JSON files or access to the source. Original slides retain normal interactive
+controls; saved annotations are frozen, read-only slides displayed as captured,
+without an extra heading. Blank whiteboards retain their own titles. Neither version has
+whiteboard or laser controls. A plain
+`quarto preview ... -M mode:teaching` can display saved boards, but use the
+Python launcher to create, edit or save them.
+
+The catalogue offers **Clean PDF** and **PDF with annotations**. These open
+Reveal's print layout; use the browser's Print / Save as PDF. The clean layout
+contains only original slides. The annotated layout places each saved annotation
+after its original slide, followed by the blank whiteboard if present. Long boards are split across
+pages instead of being cropped. Changes saved in the current teaching session
+are included when opening a new print view.
+
+New annotations export the current slide to PNG with the bundled
+[SnapDOM 3.8.3](https://github.com/zumerlab/snapdom/tree/v3.8.3) SVG renderer.
+Click **New annotation** to freeze the current controls, plots and slide content.
+Each annotation takes a fresh image, including any control values changed since
+the previous annotation. No browser extension, screen-sharing permission or
+persistent sharing session is required.
+
+The image is cropped to the displayed slide, with the whiteboard tools hidden.
+Controls are frozen while annotating and work normally after closing drawing
+mode. Existing annotations retain their saved backgrounds and editable ink;
+create a new annotation to capture a different state.
+
+Export runs locally in the page, and the library is included with the theme.
+It embeds the slide's fonts and images; those resources must be accessible to
+the browser. Protected video, inaccessible cross-origin frames and tainted
+canvases may not export correctly. Wait for fonts, images and plots to finish
+loading before annotating. The underlying HTML is rendered into an image, so
+unusual browser-native controls can differ slightly from their live appearance.
+
+### Whiteboard verification
+
+```bash
+python3 -m unittest discover -s tests
+UV_CHROME=/path/to/brave-or-chromium node tests/browser_whiteboards.mjs
+UV_CHROME=/path/to/brave-or-chromium UV_TEST_SLIDE_LEVEL=3 node tests/browser_whiteboards.mjs
+```
+
+The browser test uses Node 22+ and a Chromium-based browser, including Brave.
+It starts temporary loopback servers and edits only temporary decks. It checks
+fresh PNG exports after changing a control, definition colour preservation,
+export failure and retry, and verifies that screen sharing is never requested.
+It also checks editable saving and reopening, slide IDs, Spanish controls,
+blank-board ordering, multipage PDF, student viewing and the local API's
+access restrictions.
 
 ### Lecture or talk title page
 
@@ -53,18 +390,19 @@ subtitle: "Geometry, algorithms and statistical applications"
 author:
   - name: Nicolás Rivera
     affiliation: Universidad de Valparaíso
-venue: "Research seminar · Host university"
 date: 2026-10-01
 date-format: "D MMMM YYYY"
-title-logo: images/host-logo.png
-title-logo-alt: "Host university"
 format:
   theme-uv-revealjs:
     title-layout: talk
+    venue: "Research seminar · Host university"
+    title-logo: images/host-logo.png
+    title-logo-alt: "Host university"
 ```
 
-`title-layout` is a theme-specific format option. Presentation metadata such as
-`title`, `author`, `venue` and `date` stays at the top level.
+`title-layout`, `venue` and the image options belong to the theme's format
+block. Presentation metadata such as `title`, `author` and `date` stays at
+the top level.
 
 The talk layout places a larger title above the authors, with each author's
 Quarto affiliations directly below their name. Add more entries to `author`
@@ -83,13 +421,15 @@ return to the teaching layout. Invalid layout names produce a render error.
 ### Optional title-page images
 
 Keep image files with your lecture or course, outside `_extensions`. Set either
-or both paths in the lecture metadata:
+or both paths under the theme's format block:
 
 ```yaml
-title-logo: images/logo.png
-title-wordmark: images/wordmark.svg
-title-logo-alt: "University name"
-title-wordmark-alt: "University name"
+format:
+  theme-uv-revealjs:
+    title-logo: images/logo.png
+    title-wordmark: images/wordmark.svg
+    title-logo-alt: "University name"
+    title-wordmark-alt: "University name"
 ```
 
 Paths are relative to the lecture `.qmd`. For a shared `assets/` folder beside
@@ -155,10 +495,65 @@ mode retains Reveal's own print typography; Reveal PDF uses the slide font size.
 
 ## Organise your slides
 
-Use `# Topic` for section dividers, `## Slide title` for individual slides, and
-`### Subheading` within a slide. A dense slide can use
-`## A longer discussion {.scrollable}`. Standard Quarto columns and fragments
-remain available.
+The theme defaults to Quarto's `slide-level: 2`, so existing presentations keep
+their structure. Set `slide-level: 3` to use sections, subsections and slides:
+
+| Role | Default: `slide-level: 2` | `slide-level: 3` |
+|---|---|---|
+| Section divider | `# Topic` | `# Topic` |
+| Subsection divider | — | `## Subtopic` |
+| Slide title | `## Slide title` | `### Slide title` |
+| Heading within a slide | `### Subheading` | `#### Subheading` |
+
+For example:
+
+```yaml
+---
+title: Trees and boosting
+slide-level: 3
+number-sections: true
+number-depth: 2
+toc: true
+toc-depth: 1
+format:
+  theme-uv-revealjs:
+    mode: draft
+---
+```
+
+Every heading above `slide-level` gets a separate, centred title screen. With
+`slide-level: 3`, this includes both `#` sections and `##` subsections;
+`###` headings introduce ordinary slides. The table of contents defaults to
+`toc-depth: 1`, showing only `#` sections. Set `toc-depth: 2` explicitly if you
+also want subsections in the contents.
+
+Enable automatic section numbering with `number-sections: true`. Set
+`number-depth` to one less than `slide-level`: use `1` for the default
+two-level structure, or `2` for the three-level example above. This numbers
+section title screens and their contents entries (`1`, `1.1`, `1.2`, …),
+leaving slide titles and headings within slides unnumbered. Write heading
+titles without manual number prefixes. Add `{.unnumbered}` to an individual
+section heading to leave it unnumbered; the generated exercise index is also
+unnumbered. Numbering remains opt-in so existing decks with manual numbers
+keep their current titles.
+
+`slide-level`, `toc-depth`, `number-sections` and `number-depth` are standard
+Quarto options. Keeping them at the document's top level, as above, preserves
+the structure and numbering when switching to another Reveal.js theme.
+
+```markdown
+# Decision trees
+## Recursive partitions
+### Fit the leaf predictions
+Slide content.
+#### A detail within this slide
+More content.
+```
+
+These standard options can also be set under `format: theme-uv-revealjs:` if
+they should apply only to this format. Other lectures retain their own settings.
+A dense slide can use `.scrollable` on its title at either slide level.
+Standard Quarto columns and fragments remain available.
 
 For a little emphasis, use `[Important]{.red}`, `[Comment]{.blue}` or
 `[Key assumption]{.purple}`. These optional styling utilities use red, blue and
@@ -181,15 +576,17 @@ slide bodies throughout. The title and its underline stay at the top, including
 when a long title wraps. Centring is vertical; horizontal text alignment stays
 unchanged. Ordinary slides with `center: false` keep their existing layout.
 
-This feature follows the extension's `slide-level: 2` structure. Section
-dividers, the title page, contents and `.scrollable` slides retain their own
+This feature follows the configured `slide-level`, including levels 2 and 3.
+Section and subsection dividers, the title page, contents and `.scrollable` slides retain their own
 layouts. Oversized content starts below the heading rather than being centred
 above it; use `.scrollable` or split the slide if it does not fit. Browser paper
 printing uses document flow; Reveal PDF retains the centred slide layout.
 
 ## Section timing in Speaker View
 
-Give a level-one section heading a time allocation in **minutes**:
+Give a section heading above the configured slide level a time allocation in
+**minutes**. With the default `slide-level: 2`, only `#` headings qualify; with
+`slide-level: 3`, both `#` and `##` can own timers:
 
 ```markdown
 # Backpropagation {section-time="20"}
@@ -199,21 +596,30 @@ Give a level-one section heading a time allocation in **minutes**:
 Slide content.
 ```
 
-Open the presentation using `quarto preview` and press **S** for Speaker View.
+Use `mode: teaching` (or `draft`), open the presentation using `quarto preview`
+and press **S** for Speaker View. For example:
+
+```bash
+quarto preview lectures/lecture_1.qmd -M mode:teaching
+```
+
 Below its existing clock, a section panel shows the heading, elapsed time,
 allocation and remaining time. It marks overtime in red and includes **Pause /
 Resume** and **Reset section** buttons. Students' slides contain no timer.
 
 - Timing starts when Speaker View is connected and a timed section is active.
-- The allocation covers the section divider and all following slides until the
-  next level-one heading. A heading without `section-time` ends the timed section.
+- The allocation covers its divider and following slides until the next heading
+  at the same or a higher level. An untimed subsection inherits its section's
+  timer; a timed subsection temporarily takes over, pausing the enclosing timer.
+  Leaving that subsection resumes its enclosing timer, if any. An untimed
+  top-level section ends the previous timed section.
 - Leaving a section stops its timer; returning resumes its saved elapsed time.
 - Pause applies across sections until Resume is pressed. Reset affects only the
   current section; it does not change the paused state or the built-in clock.
 - Closing Speaker View stops timing. Reopening it preserves times while the
   main presentation remains open; reloading the main presentation clears them.
-- Decimal minutes are accepted. Nonpositive values and attributes on other
-  heading levels produce a render error.
+- Decimal minutes are accepted. Nonpositive values and attributes on slide
+  titles or lower headings produce a render error.
 
 This is a theme extension, separate from Reveal's per-slide pacing timer.
 It uses the same-origin Speaker View window and its `.speaker-controls-time`
@@ -536,10 +942,17 @@ important source snippets beside them.
 
 ## Automatic exercise list
 
-Set `exercise-list: true` to append a top-level **Exercise list** heading followed
-by an **Exercises** slide at the end. The heading includes the section in the table
+Set `exercise-list: true` under `format: theme-uv-revealjs:` to append a
+top-level **Exercise list** heading followed by an **Exercises** slide at the
+end. The heading includes the section in the table
 of contents even with `toc-depth: 1`. It is off by default; `false` disables it.
 There is no placeholder to maintain.
+
+```yaml
+format:
+  theme-uv-revealjs:
+    exercise-list: true
+```
 
 ```markdown
 
@@ -556,7 +969,8 @@ slide, so several exercises can share a slide, including exercises in columns.
 Subquestions stay together under their exercise's entry.
 
 Only numbered `exr-` blocks are collected. A heading that says “Exercise” is
-not enough. Put exercises after a slide heading (`##` in this setup), including
+not enough. Put exercises after a slide heading (`##` by default, or `###` at
+`slide-level: 3`), including
 after any horizontal-rule slide break. No index slide is added if there are no
 numbered exercises. Long lists are scrollable.
 
@@ -569,6 +983,7 @@ numbered exercises. Long lists are scrollable.
 | [block-styles.scss](block-styles.scss) | The ten numbered block palettes, including the four derived from institutional colours. |
 | [block-styles.lua](block-styles.lua) | Validation of the `block-style` attribute and its CSS classes. |
 | [title-page.lua](title-page.lua) | Title-layout selection and author names for the default footer. |
+| [slide-structure.lua](slide-structure.lua) | Heading roles and browser metadata for the configured Quarto slide level. |
 | [title-slide.html](title-slide.html) | Title-page layout, displayed metadata, and logo paths. |
 | [beamer-blocks.lua](beamer-blocks.lua) | Custom box titles and collapsible proof markup. |
 | [centred-content.html](centred-content.html) | Separation of fixed slide headings from vertically centred bodies. |
@@ -577,6 +992,16 @@ numbered exercises. Long lists are scrollable.
 | [explanation.lua](explanation.lua) | Conversion of explanation blocks while retaining Markdown mathematics. |
 | [explanation.html](explanation.html) | Bubble positioning, opening, closing, and print behaviour. |
 | [exercise-index.lua](exercise-index.lua) | Collection of numbered exercises and generation of the final list. |
+| [presentation-mode.lua](presentation-mode.lua) | Mode validation and removal of private notes from student decks. |
+| [presentation-mode/presentation-mode.js](presentation-mode/presentation-mode.js) | Disable Speaker View and its menu entry before Reveal starts in student modes. |
+| [section-timer.lua](section-timer.lua) | Section allocations and presenter-only timer script inclusion. |
+| [source-links.lua](source-links.lua) | Draft-only source file/line mapping for slides. |
+| [source-links.html](source-links.html) | Draft-only VS Code control and updates when changing slides. |
+
+Run `python3 -m unittest discover -s tests` from the project root to check source
+line mapping, included files, the four modes, note removal, mode overrides and
+student output with Quarto. After updating Quarto/Reveal, also check the
+Speaker View menu and **S** shortcut in a browser in each mode.
 
 `custom.scss` is a spare stylesheet: it is **not loaded** by `_extension.yml`,
 so editing it alone will not change the slides. The bundled `logo.svg` is also
@@ -596,7 +1021,7 @@ For example:
 
 ```scss
 /*-- scss:rules --*/
-.reveal .slides h2 { font-size: 1.1em; }
+.reveal .slides .uv-slide-heading > :is(h1, h2, h3, h4, h5, h6) { font-size: 1.1em; }
 .reveal details.beamer-box > summary { padding: 0.5em 1em; }
 ```
 
@@ -660,14 +1085,13 @@ Unchecked items remain open; completed items describe the changes and checks.
 
 ### Configuration and maintenance
 
-- [ ] **Review YAML option placement (deferred).** Decide which settings belong
-  under `format: theme-uv-revealjs:` and which belong in top-level document
-  metadata. Review `title-layout`, title-page images and their alternative text,
-  `exercise-list`, `course` and `venue`, alongside standard fields such as
-  `title`, `author` and `date`. Document a consistent convention with a complete
-  YAML example, and update the tutorial once the design is settled. Consider
-  compatibility and precedence if both placements are accepted. No further
-  configuration changes are planned until this review.
+- [x] **Scope theme-specific YAML to the format.** `mode`, `title-layout`,
+  `exercise-list`, `course`, `venue` and the title-image options belong under
+  `format: theme-uv-revealjs:` in documents and project configuration. Standard
+  title, author, subtitle, date and language metadata stays at the top level.
+  Lectures, tutorial snippets and the starter template follow this convention.
+  Quarto merges active-format options for the existing filters and templates;
+  regression renders check project/document overrides and changing formats.
 - [ ] **Consider YAML-defined colour shortcuts (future).** Allow authors to
   define a small mapping of names to colours in lecture metadata, then use
   those names as inline classes, such as `[Key assumption]{.highlight}`.
@@ -682,7 +1106,7 @@ Unchecked items remain open; completed items describe the changes and checks.
   custom-block rendering and the exercise index into a functional extension
   with minimal styling so its components remain usable with other Quarto
   themes. The visual theme would supply their full appearance. Audit shared
-  assumptions such as `slide-level: 2` and document how to use the two parts
+  preserve configurable slide levels and document how to use the two parts
   together or independently. Preserve current behaviour during migration;
   this is a future architectural task, not a prerequisite for using the extension.
 - [x] **Provide a simple slide font-size setting.** Quarto's `fontsize` option

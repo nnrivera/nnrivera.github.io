@@ -94,6 +94,34 @@ html .reveal div.slide-number {
 .reveal .slide-number a {
   color: #FFFFFF;
 }
+
+/* Draft source control sits outside the scaled/scrollable slide canvas. */
+.reveal > a.uv-source-link {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 55px;
+  z-index: 102;
+  padding: 4px 8px;
+  border: 1px solid $institutional_colour_2;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  color: $institutional_colour_2;
+  font: 14px/1.4 sans-serif;
+  text-decoration: none;
+}
+.reveal > a.uv-source-link:hover,
+.reveal > a.uv-source-link:focus-visible {
+  color: $institutional_colour_1;
+  text-decoration: underline;
+}
+.reveal .uv-source-marker,
+.print-pdf .reveal > a.uv-source-link {
+  display: none;
+}
+@media print {
+  .reveal > a.uv-source-link { display: none; }
+}
+
 /* 5. Hide Footer & Slide Number on Title Slide */
 .reveal:has(#title-slide.present) .footer,
 .reveal:has(#title-slide.present) .slide-number {
@@ -298,21 +326,23 @@ html .reveal div.slide-number {
 }
 
 
-/*---------------------- PART III -----------------------------------------------
-THis makes # -> \section, ##-> \begin{frame}[title]. No hay subsecciones, pero se hace
-un pequeño hack para tener ### como una suerte de divisor
--------------------------------------------------------------------------------*/
+/* Headings follow Quarto's configured slide-level, rather than their HTML tag. */
 .reveal .slides h1 {
   color: $institutional_colour_2;
   font-weight: bold;
   text-align: center;
 }
 
-/* -------------------------------------------
-   2. FRAME TITLES ( ## )
-------------------------------------------- */
-/* Perfectly styled Beamer-style top-left headers */
-.reveal .slides h2 {
+.reveal .slides :where(.uv-section-heading) > :is(h1, h2, h3, h4, h5, h6) {
+  color: $institutional_colour_2;
+  font-size: var(--r-heading1-size);
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Beamer-style slide titles; Quarto generates the contents heading itself. */
+.reveal .slides :where(.uv-slide-heading, .uv-slide-frame) > :is(h1, h2, h3, h4, h5, h6),
+.reveal .slides #TOC > h2 {
   color: $institutional_colour_1;
   font-size: 1em; /* Slightly larger to command the slide */
   font-weight: bold;
@@ -323,9 +353,6 @@ un pequeño hack para tener ### como una suerte de divisor
   border-bottom: 2px solid $institutional_colour_3; /* The Beamer line */
 }
 
-/* -------------------------------------------
-   3. IN-SLIDE SUBHEADINGS ( ### ) - Mid-Slide Sections
-------------------------------------------- */
 /* A full-height slide keeps Reveal's vertical offset at zero. Only its body centres. */
 .reveal .slides section.uv-centred-slide { height: var(--uv-slide-height, 100%); }
 .reveal .uv-slide-frame {
@@ -333,7 +360,7 @@ un pequeño hack para tener ### como una suerte de divisor
   display: flex;
   flex-direction: column;
 }
-.reveal .uv-slide-frame > h2 { flex-shrink: 0; }
+.reveal .uv-slide-frame > :is(h1, h2, h3, h4, h5, h6) { flex-shrink: 0; }
 .reveal .uv-slide-body {
   flex: 1;
   min-height: 0;
@@ -352,7 +379,7 @@ un pequeño hack para tener ### como una suerte de divisor
   }
 }
 
-.reveal .slides h3 {
+.reveal .slides :is(h1, h2, h3, h4, h5, h6):where(.uv-slide-subheading) {
   color: $institutional_colour_2;  /* Lighter blue to show it is secondary */
   font-size: 1.1em; /* Smaller than the frame title */
   font-weight: 600;
@@ -789,7 +816,8 @@ Colours
 
 @media print {
   /* Reveal's paper stylesheet forces left alignment on printed text. */
-  .reveal .slides h1 { text-align: center !important; }
+  .reveal .slides h1,
+  .reveal .slides .uv-section-heading > :is(h1, h2, h3, h4, h5, h6) { text-align: center !important; }
 }
 
 /* Match Reveal's PDF selector without overriding its visibility behaviour. */

@@ -1,0 +1,233 @@
+```{ojs}
+//| echo: false
+
+lecture4InstabilityExplorer = {
+  const data = lecture4InstabilityData;
+  const blue = '#0f4494', red = '#be2832', purple = '#7d3c98', ink = '#232754';
+  const colours = [blue, red], original = data.states[0];
+  const root = html`<div class="lecture4-instability" data-mask="0">
+    <style>
+      .lecture4-instability {max-width:1440px;margin:0 auto;color:#232754;font-family:inherit;}
+      .lecture4-instability .instability-toolbar {display:flex;align-items:center;justify-content:space-between;gap:24px;padding:8px 18px;background:linear-gradient(110deg,#eef4fc,#faf6fc);border:1px solid #d9e2f0;border-radius:12px;font-size:20px;}
+      .lecture4-instability .instability-count,.lecture4-instability .instability-area {font-size:31px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px;}
+      .lecture4-instability .instability-area {color:#7d3c98;}
+      .lecture4-instability .instability-controls {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:9px 12px 3px;font-size:18px;}
+      .lecture4-instability .instability-buttons {display:flex;align-items:center;gap:9px;}
+      .lecture4-instability button {font:inherit;cursor:pointer;border:1px solid #b7c6dd;border-radius:7px;background:white;color:#0f4494;padding:5px 12px;line-height:1.15;}
+      .lecture4-instability button:hover {background:#eef4fc;}
+      .lecture4-instability button:focus-visible,.lecture4-instability [tabindex]:focus-visible {outline:3px solid #009fe3;outline-offset:3px;}
+      .lecture4-instability .instability-toggle {border-radius:50%;width:31px;height:31px;padding:0;font-weight:700;}
+      .lecture4-instability .instability-toggle[aria-pressed="true"] {color:white;background:#7d3c98;border-color:#7d3c98;}
+      .lecture4-instability .instability-disagreement-control {display:flex;align-items:center;gap:7px;color:#7d3c98;cursor:pointer;}
+      .lecture4-instability .instability-disagreement-control input {accent-color:#7d3c98;width:18px;height:18px;}
+      .lecture4-instability .instability-scene {display:block;width:100%;height:auto;overflow:visible;}
+      .lecture4-instability .instability-point {transition:fill 180ms;}
+      .lecture4-instability .instability-flip {cursor:pointer;}
+      .lecture4-instability .instability-flip:hover .instability-halo {stroke-width:3.5;}
+      .lecture4-instability .instability-tree-node {cursor:pointer;}
+      .lecture4-instability .instability-tree-node:hover rect {stroke-width:2.5;}
+      .lecture4-instability .instability-tree-node[aria-pressed="true"] rect {fill:#f6eefb;stroke:#7d3c98;stroke-width:2.5;}
+      .lecture4-instability .instability-tree-node[aria-pressed="true"] circle {stroke:#7d3c98;stroke-width:3;}
+      .lecture4-instability .instability-query {margin:0;min-height:1.4em;text-align:center;font-size:19px;line-height:1.25;color:#526078;}
+      .lecture4-instability .instability-rule {margin:6px 0 0;padding-top:7px;border-top:1px solid #dce4ef;text-align:center;font-size:19px;line-height:1.25;}
+      .lecture4-instability .instability-rule strong {color:#0f4494;}
+      .lecture4-instability .instability-rule small {font-size:16px;color:#64748b;}
+      @media (prefers-reduced-motion:reduce) {.lecture4-instability .instability-point {transition:none;}}
+      @media print {.lecture4-instability .instability-controls {display:none;}}
+    </style>
+    <div class="instability-toolbar" aria-live="polite" aria-atomic="true">
+      <span><strong class="instability-count">0 / 150</strong> labels changed</span>
+      <span><strong class="instability-area">0.0%</strong> of the plotted area changes class</span>
+    </div>
+    <div class="instability-controls">
+      <div class="instability-buttons">
+        <span>Toggle a circled label:</span>
+        <span class="instability-label-buttons" style="display:flex;gap:7px"></span>
+      </div>
+      <label class="instability-disagreement-control"><input type="checkbox" checked> Highlight disagreement</label>
+    </div>
+    <svg class="instability-scene" viewBox="0 0 1380 560" role="group" aria-label="Two fitted CART classifiers, with their decision regions above and their full trees below. Toggle the five numbered observations and inspect tree nodes.">
+      <defs>
+        <pattern id="lecture4-disagreement-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#7d3c98" fill-opacity=".08"/><line x1="0" x2="0" y1="0" y2="8" stroke="#7d3c98" stroke-opacity=".36" stroke-width="2"/></pattern>
+      </defs>
+    </svg>
+    <p class="instability-query" role="status">Hover to preview a region; click to keep it selected. Left branches mean “yes”.</p>
+    <p class="instability-rule"><strong>CART · Gini impurity</strong> · Maximum depth: <strong>4</strong> · Minimum observations per leaf: <strong>3</strong><br><small>Also stop at a pure node or when no admissible split remains. Simulated two-moons data; 150 fixed inputs.</small></p>
+  </div>`;
+  const scene = root.querySelector('.instability-scene');
+  let mask = 0;
+  let selectedNode = null, hoveredNode = null, focusedNode = null;
+  const [xmin, xmax, ymin, ymax] = data.bounds;
+  const area = (xmax-xmin)*(ymax-ymin);
+  const leaf = node => node.left === node.right;
+  const leaves = state => state.nodes.filter(leaf);
+  const format = value => Math.abs(value)<.0005 ? '0.000' : value.toFixed(3);
+  function svg(parent, tag, attrs = {}, text) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    if (text !== undefined) node.textContent = text;
+    parent.append(node); return node;
+  }
+  function rectangle(parent, box, pane, attrs = {}) {
+    return svg(parent,'rect',{x:pane.x(box[0]),y:pane.y(box[3]),width:(box[1]-box[0])*pane.w/(xmax-xmin),height:(box[3]-box[2])*pane.h/(ymax-ymin),...attrs});
+  }
+  const panes = [62,753].map((left,index) => {
+    const pane = {index,left,top:40,w:575,h:255};
+    pane.x = x => left+(x-xmin)*pane.w/(xmax-xmin);
+    pane.y = y => pane.top+pane.h-(y-ymin)*pane.h/(ymax-ymin);
+    svg(scene,'text',{x:left+pane.w/2,y:19,'text-anchor':'middle',fill:ink,'font-size':23,'font-weight':650},index?'Perturbed labels':'Original labels');
+    colours.forEach((colour,label)=>{
+      svg(scene,'circle',{cx:left+pane.w-67+label*43,cy:12,r:4,fill:colour});
+      svg(scene,'text',{x:left+pane.w-58+label*43,y:17,fill:colour,'font-size':15},label);
+    });
+    svg(scene,'rect',{x:left,y:pane.top,width:pane.w,height:pane.h,fill:'#fbfcff',stroke:'#cfdae9','stroke-width':1});
+    pane.regions = svg(scene,'g');
+    for (const x of [-1,0,1,2]) {
+      svg(scene,'line',{x1:pane.x(x),x2:pane.x(x),y1:pane.top,y2:pane.top+pane.h,stroke:'#c8d3e2','stroke-opacity':.38,'stroke-dasharray':'2 5'});
+      svg(scene,'text',{x:pane.x(x),y:316,'text-anchor':'middle',fill:'#64748b','font-size':15},x);
+    }
+    for (const y of [-1,0,1]) {
+      svg(scene,'line',{x1:left,x2:left+pane.w,y1:pane.y(y),y2:pane.y(y),stroke:'#c8d3e2','stroke-opacity':.38,'stroke-dasharray':'2 5'});
+      svg(scene,'text',{x:left-11,y:pane.y(y)+5,'text-anchor':'end',fill:'#64748b','font-size':15},y);
+    }
+    svg(scene,'text',{x:left+pane.w+13,y:316,fill:ink,'font-size':18},'x₁');
+    svg(scene,'text',{x:left-38,y:pane.top+8,fill:ink,'font-size':18},'x₂');
+    pane.disagreement = svg(scene,'g',{'data-disagreement':index});
+    pane.boundary = svg(scene,'path',{fill:'none',stroke:ink,'stroke-width':2.6,'stroke-linecap':'square','stroke-linejoin':'miter'});
+    pane.focus = svg(scene,'g',{'pointer-events':'none',class:'instability-region-focus','data-focus':index});
+    pane.points = svg(scene,'g');
+    pane.dots = data.points.map((point,i) => {
+      const dot = svg(pane.points,'circle',{cx:pane.x(point[0]),cy:pane.y(point[1]),r:4.1,fill:colours[point[2]],stroke:'white','stroke-width':.8,class:'instability-point','data-observation':i});
+      svg(dot,'title',{},`Observation ${i+1}; x₁ = ${format(point[0])}, x₂ = ${format(point[1])}`);
+      return dot;
+    });
+    pane.flips = data.changed.map((i,bit) => {
+      const point=data.points[i],cx=pane.x(point[0]),cy=pane.y(point[1]);
+      const group=svg(pane.points,'g',{class:'instability-flip',role:'button',tabindex:0,'data-flip':bit,'aria-label':`Toggle observation ${i+1}, numbered ${bit+1}`,'aria-pressed':'false'});
+      svg(group,'circle',{cx,cy,r:10,fill:'white','fill-opacity':.1,stroke:purple,'stroke-width':1.8,class:'instability-halo'});
+      svg(group,'circle',{cx:cx+12,cy:cy-12,r:8.5,fill:'white',stroke:purple,'stroke-width':1});
+      svg(group,'text',{x:cx+12,y:cy-8.5,'text-anchor':'middle',fill:purple,'font-size':11,'font-weight':700,'pointer-events':'none'},bit+1);
+      const toggle=()=>update(mask^(1<<bit));
+      group.addEventListener('click',toggle);
+      group.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();toggle();}});
+      return group;
+    });
+    pane.tree = svg(scene,'g',{'data-tree':index});
+    return pane;
+  });
+  function boundary(state,pane) {
+    const result=[],regions=leaves(state),eps=1e-9;
+    for (let i=0;i<regions.length;i++) for(let j=i+1;j<regions.length;j++) {
+      const a=regions[i],b=regions[j];if(a.prediction===b.prediction) continue;
+      const [al,ar,ab,at]=a.box,[bl,br,bb,bt]=b.box;
+      if(Math.abs(ar-bl)<eps||Math.abs(br-al)<eps) {
+        const lo=Math.max(ab,bb),hi=Math.min(at,bt),x=Math.abs(ar-bl)<eps?ar:br;
+        if(hi>lo) result.push(`M${pane.x(x)},${pane.y(lo)}V${pane.y(hi)}`);
+      }
+      if(Math.abs(at-bb)<eps||Math.abs(bt-ab)<eps) {
+        const lo=Math.max(al,bl),hi=Math.min(ar,br),y=Math.abs(at-bb)<eps?at:bt;
+        if(hi>lo) result.push(`M${pane.x(lo)},${pane.y(y)}H${pane.x(hi)}`);
+      }
+    }
+    return result.join(' ');
+  }
+  function renderFocus() {
+    for(const pane of panes) pane.focus.replaceChildren();
+    for(const pane of panes) for(const group of pane.tree.querySelectorAll('[data-node]')) {
+      group.setAttribute('aria-pressed',!!selectedNode && selectedNode.pane===pane && selectedNode.node.id===Number(group.dataset.node));
+    }
+    const active = hoveredNode || focusedNode || selectedNode;
+    if(!active) {
+      root.querySelector('.instability-query').textContent='Hover to preview a region; click to keep it selected. Left branches mean “yes”.';
+      return;
+    }
+    const {pane,node} = active;
+    rectangle(pane.focus,node.box,pane,{fill:purple,'fill-opacity':.14,stroke:purple,'stroke-width':2.5});
+    const condition=leaf(node)?`Predict class ${node.prediction}`:`Split: x${node.feature===0?'₁':'₂'} ≤ ${format(node.threshold)}`;
+    root.querySelector('.instability-query').textContent=`${pane.index?'Perturbed':'Original'} tree · ${condition} · ${node.samples} observations reach this node`;
+  }
+  function clearSelection() {
+    selectedNode = hoveredNode = focusedNode = null;
+    renderFocus();
+  }
+  function drawTree(pane,state) {
+    pane.tree.replaceChildren();
+    const positions=new Map(), terminal=leaves(state),step=panes[0].w/terminal.length;
+    let next=0;
+    function layout(id) {
+      const node=state.nodes[id];
+      const x=leaf(node)?pane.left+step*(next+++.5):(layout(node.left)+layout(node.right))/2;
+      positions.set(id,{x,y:354+node.depth*42});return x;
+    }
+    layout(0);
+    svg(pane.tree,'text',{x:pane.left,y:337,fill:'#64748b','font-size':15},`Fitted tree · ${state.leaves} leaves`);
+    for(const node of state.nodes) if(!leaf(node)) {
+      const p=positions.get(node.id);
+      for(const child of [node.left,node.right]) {
+        const q=positions.get(child);
+        svg(pane.tree,'path',{d:`M${p.x},${p.y+10}L${q.x},${q.y-11}`,fill:'none',stroke:'#a8b8cf','stroke-width':1.5});
+      }
+      if(node.id===0) {
+        for(const [child,label] of [[node.left,'yes'],[node.right,'no']]) {
+          const q=positions.get(child);
+          svg(pane.tree,'text',{x:(p.x+q.x)/2+(child===node.left?-12:12),y:(p.y+q.y)/2-3,'text-anchor':'middle',fill:'#64748b','font-size':11},label);
+        }
+      }
+    }
+    for(const node of state.nodes) {
+      const p=positions.get(node.id),isLeaf=leaf(node);
+      const group=svg(pane.tree,'g',{class:'instability-tree-node',role:'button',tabindex:0,'aria-pressed':'false','data-node':node.id,'aria-label':`${isLeaf?`Leaf predicts class ${node.prediction}`:`Split x${node.feature+1} at ${format(node.threshold)}`}; ${node.samples} observations`});
+      if(isLeaf) {
+        svg(group,'circle',{cx:p.x,cy:p.y,r:13,fill:colours[node.prediction],stroke:'white','stroke-width':2});
+        svg(group,'text',{x:p.x,y:p.y+5,'text-anchor':'middle',fill:'white','font-size':15,'font-weight':650,'pointer-events':'none'},node.prediction);
+        svg(group,'text',{x:p.x,y:p.y+26,'text-anchor':'middle',fill:'#64748b','font-size':13,'pointer-events':'none'},`n=${node.samples}`);
+      } else {
+        svg(group,'rect',{x:p.x-40,y:p.y-12,width:80,height:24,rx:5,fill:'white',stroke:node.id===0?blue:'#bbc9dc','stroke-width':node.id===0?1.8:1});
+        svg(group,'text',{x:p.x,y:p.y+5,'text-anchor':'middle',fill:ink,'font-size':15.5,'pointer-events':'none'},`x${node.feature===0?'₁':'₂'}≤${node.threshold.toFixed(2)}`);
+      }
+      const reference={pane,node};
+      group.addEventListener('pointerenter',()=>{hoveredNode=reference;renderFocus();});
+      group.addEventListener('pointerleave',()=>{if(hoveredNode===reference)hoveredNode=null;renderFocus();});
+      group.addEventListener('focus',()=>{focusedNode=reference;renderFocus();});
+      group.addEventListener('blur',()=>{if(focusedNode===reference)focusedNode=null;renderFocus();});
+      const select=()=>{selectedNode=reference;group.focus({preventScroll:true});renderFocus();};
+      group.addEventListener('click',select);
+      group.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();select();}});
+    }
+  }
+  const buttons=data.changed.map((index,bit)=>{
+    const button=document.createElement('button');button.type='button';button.className='instability-toggle';button.textContent=bit+1;
+    button.setAttribute('aria-label',`Toggle observation ${index+1}, numbered ${bit+1}`);button.setAttribute('aria-pressed','false');button.dataset.flip=bit;
+    button.addEventListener('click',()=>update(mask^(1<<bit)));root.querySelector('.instability-label-buttons').append(button);return button;
+  });
+  function update(next) {
+    mask=next;clearSelection();const state=data.states[mask],altered=leaves(state),differences=[];
+    let changedArea=0;
+    for(const a of leaves(original)) for(const b of altered) {
+      if(a.prediction===b.prediction) continue;
+      const box=[Math.max(a.box[0],b.box[0]),Math.min(a.box[1],b.box[1]),Math.max(a.box[2],b.box[2]),Math.min(a.box[3],b.box[3])];
+      if(box[1]>box[0]&&box[3]>box[2]) {differences.push(box);changedArea+=(box[1]-box[0])*(box[3]-box[2]);}
+    }
+    const count=data.changed.filter((_,bit)=>mask&(1<<bit)).length;
+    root.dataset.mask=mask;root.dataset.changedCount=count;root.dataset.disagreement=changedArea/area;
+    root.querySelector('.instability-count').textContent=`${count} / ${data.points.length}`;
+    root.querySelector('.instability-area').textContent=`${(100*changedArea/area).toFixed(1)}%`;
+    buttons.forEach((button,bit)=>button.setAttribute('aria-pressed',!!(mask&(1<<bit))));
+    for(const pane of panes) {
+      const fitted=pane.index?state:original;
+      pane.regions.replaceChildren();
+      for(const node of leaves(fitted)) rectangle(pane.regions,node.box,pane,{fill:colours[node.prediction],'fill-opacity':.105});
+      pane.boundary.setAttribute('d',boundary(fitted,pane));
+      pane.disagreement.replaceChildren();
+      if(pane.index) for(const box of differences) rectangle(pane.disagreement,box,pane,{fill:'url(#lecture4-disagreement-hatch)',stroke:purple,'stroke-opacity':.45,'stroke-width':.7});
+      pane.dots.forEach((dot,i)=>{const bit=data.changed.indexOf(i),flipped=pane.index&&bit>=0&&(mask&(1<<bit));dot.setAttribute('fill',colours[data.points[i][2]^(flipped?1:0)]);});
+      pane.flips.forEach((group,bit)=>{group.setAttribute('aria-pressed',!!(mask&(1<<bit)));group.querySelector('.instability-halo').setAttribute('stroke-dasharray',mask&(1<<bit)?'':'3 3');});
+      drawTree(pane,fitted);
+    }
+  }
+  root.querySelector('.instability-disagreement-control input').addEventListener('change',event=>{panes[1].disagreement.style.display=event.target.checked?'':'none';});
+  root.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')event.stopPropagation();});
+  update(0);
+  return root;
+}
+```

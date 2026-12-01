@@ -1,0 +1,18 @@
+```pseudocode
+#| html-line-number: true
+#| html-indent-lines: true
+\begin{algorithm}
+\caption{Random forest for regression}
+\begin{algorithmic}
+\Require Training data, B trees, q candidate features per node
+\For{b = 1 to B}
+  \State Draw n training indices uniformly with replacement.
+  \State Grow a regression tree on this bootstrap sample.
+  \State At each node, draw q distinct candidate features afresh.
+  \State Choose the best admissible split among these features.
+  \State Retain the tree and the indices omitted from its bootstrap sample.
+\EndFor
+\Return The average of the B tree predictions
+\end{algorithmic}
+\end{algorithm}
+```

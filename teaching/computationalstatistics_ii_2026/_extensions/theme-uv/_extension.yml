@@ -6,6 +6,8 @@ contributes:
     revealjs:
        theme: [default, theme.scss, block-styles.scss]
        fontsize: 24px
+       slide-level: 2
+       toc-depth: 1
        footer: |
         <span class="footer-left">{{< meta uv-footer-author >}}</span><span class="footer-center">{{< meta title >}}</span>
        
@@ -14,17 +16,25 @@ contributes:
        show-slide-number: all
        template-partials:
         - title-slide.html
+       revealjs-plugins:
+        - presentation-mode
+        - whiteboards
        include-after-body:
         - centred-content.html
         - replicate.html
         - explanation.html
-        - section-timer.html
        filters:
+        - at: pre-quarto
+          path: whiteboards.lua
+        - at: pre-quarto
+          path: presentation-mode.lua
         - title-page.lua
+        - slide-structure.lua
         - section-timer.lua
         - block-styles.lua
         - replicate.lua
         - explanation.lua
         - beamer-blocks.lua
+        - source-links.lua
         - at: post-render
           path: exercise-index.lua

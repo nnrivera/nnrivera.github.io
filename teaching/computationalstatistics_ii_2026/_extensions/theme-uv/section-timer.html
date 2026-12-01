@@ -8,14 +8,21 @@
   const owners = new Map();
 
   function collect() {
-    let owner = null;
+    const parents = new Map();
     for (const slide of reveal.getSlides()) {
-      const heading = slide.querySelector('h1');
+      const heading = slide.classList.contains('uv-section-heading')
+        ? slide.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6') : null;
       if (heading) {
+        const level = Number(heading.tagName.slice(1));
+        for (const key of parents.keys()) if (key >= level) parents.delete(key);
         const minutes = Number(slide.getAttribute('data-section-time') || heading.getAttribute('data-section-time'));
-        owner = minutes > 0 ? { title: heading.textContent.trim(), budget: minutes * 60, elapsed: 0 } : null;
-        if (owner) sections.set(slide, owner);
+        if (minutes > 0) {
+          const owner = { title: heading.textContent.trim(), budget: minutes * 60, elapsed: 0 };
+          parents.set(level, owner);
+          sections.set(slide, owner);
+        }
       }
+      const owner = Array.from(parents.values()).at(-1) || null;
       owners.set(slide, owner);
     }
     active = owners.get(reveal.getCurrentSlide()) || null;

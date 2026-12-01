@@ -1,0 +1,5 @@
+```{ojs}
+//| echo: false
+
+lecture4TreeCuts = lecture4TreeView(true)
+```

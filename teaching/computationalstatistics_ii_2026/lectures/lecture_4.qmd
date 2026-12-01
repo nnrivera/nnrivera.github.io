@@ -1,0 +1,1212 @@
+---
+title: "Unit 4: Trees and Boosting"
+subtitle: "Recursive partitions, random forests and additive learning"
+author: "Nicolás Rivera"
+lang: en-GB
+slide-level: 3
+number-sections: true
+number-depth: 2
+toc: true
+toc-depth: 1
+filters:
+  - pseudocode
+format:
+  theme-uv-revealjs:
+    course: "DOCE-202 Computational Statistics II"
+    title-logo: ../assets/logo_uv.png
+    title-wordmark: ../assets/imagotipo.svg
+    title-logo-alt: "Universidad de Valparaíso"
+    title-wordmark-alt: "Universidad de Valparaíso"
+    mode: clean # draft, clean, annotated, teaching
+    exercise-list: true
+    embed-resources: false
+    fontsize: 28px
+    width: 1600
+    height: 900
+    center: false
+---
+
+# Decision trees {section-time="70"}
+
+<!--
+Scope: the CONTENT DESCRIPTIONS of undergraduate Machine Learning classes
+13--17, in ../machinelearning_2026/index.html. Do not use the handwritten PDFs.
+Three proposed sessions of 70 minutes. Adjust to the actual class duration.
+
+1. Trees: partition/leaf estimates 15; CART/split gain/demo 25;
+   impurity/greediness 15; regularisation/pruning/instability 15.
+   Work on the split-gain exercise in class; leave XOR for independent work.
+2. Ensembles: bootstrap/bagging 20; variance calculations 20;
+   random forests/OOB 20; discussion and one exercise part 10.
+3. Boosting: AdaBoost and its derivation 30; gradient boosting 25;
+   demonstration/model selection/comparison 15.
+   Use the weight-update exercise as a brief check; the other exercises
+   and the optional derivations are independent work if time is short.
+
+Core: all three sessions. Optional appendix: weakest-link pruning,
+AdaBoost training-error bound, interaction limits, Newton leaf updates,
+feature importance and a computational investigation.
+Speaker notes contain proof details and suggested exercise answers.
+Python is run separately. OJS is confined to computer_code/ and runs only
+in the browser; boosting predictions are precomputed. The figures are fixed.
+Regenerate figures/data with: python lectures/computer_code/lecture4_figures.py
+-->
+
+::: {.hidden}
+$\newcommand{\R}{\mathbb{R}}$
+$\newcommand{\X}{\mathcal{X}}$
+$\newcommand{\D}{\mathcal{D}}$
+$\newcommand{\E}{\mathbb{E}}$
+$\newcommand{\Prob}{\mathbb{P}}$
+$\newcommand{\Var}{\operatorname{Var}}$
+$\newcommand{\Cov}{\operatorname{Cov}}$
+$\newcommand{\ind}[1]{\mathbf{1}\{#1\}}$
+$\newcommand{\RSS}{\operatorname{RSS}}$
+$\newcommand{\sgn}{\operatorname{sign}}$
+:::
+
+
+
+
+### From smooth functions to local decisions
+
+Let $\D=\{(x_i,y_i):i=1,\ldots,n\}$, with $x_i\in\R^d$.
+
+::: {.eqbox title="The same statistical objective"}
+$$\widehat{\mathcal R}_n(f)=\frac1n\sum_{i=1}^n\ell(y_i,f(x_i)).$$
+:::
+
+- Linear models choose coefficients; kernel methods choose a function in a fixed geometry.
+- A tree chooses **where to split the space**, then fits a simple predictor within each region.
+- No differentiability in $x$ is required: the search is over **discrete structures and thresholds**.
+- Begin with squared-error regression; classification will use the same partitions.
+
+### A partition defines a predictor
+
+:::: {.columns}
+::: {.column width="52%"}
+::: {#def-tree-partition name="Partition predictor"}
+For disjoint regions $R_1,\ldots,R_J$ covering $\X$, set
+
+$$f(x)=\sum_{j=1}^J c_j\ind{x\in R_j}.$$
+:::
+
+- $R_j$: a **leaf region**.
+- $c_j$: its prediction.
+- The regions and their number are fitted from data.
+:::
+::: {.column width="48%"}
+![Three rectangular leaf regions in the input space.](images/lecture4_partition.png){width="88%" fig-alt="The square is split vertically at x1=0.45, then the left part horizontally at x2=0.60, giving regions R1, R2 and R3."}
+:::
+::::
+
+### Fit the constants after fixing the regions
+
+Write $I_j=\{i:x_i\in R_j\}$ and $n_j=|I_j|>0$.
+
+::: {#prp-tree-leaf-mean name="Least-squares leaf prediction" block-style="2"}
+For a fixed partition with nonempty training leaves, the unique minimiser of squared error is
+
+$$\widehat c_j=\bar y_j=\frac1{n_j}\sum_{i\in I_j}y_i.$$
+:::
+
+::: {.proof}
+For any $c\in\R$,
+
+$$\sum_{i\in I_j}(y_i-c)^2
+=\sum_{i\in I_j}(y_i-\bar y_j)^2+n_j(c-\bar y_j)^2.$$
+:::
+
+- The difficult part is [choosing the partition]{.purple}.
+- With absolute loss, a **sample median** replaces the mean.
+
+### A tree describes a recursive partition
+
+{{< include computer_code/lecture4_tree_data.qmd >}}
+{{< include computer_code/lecture4_tree_explorer.qmd >}}
+
+- **Click a node:** highlight the rows satisfying the [previous decisions]{.purple}.
+- Each leaf predicts its **mean response**; selecting it also shows its **MSE**.
+
+::: {.notes}
+Fifteen fixed simulated observations from three bivariate normal clusters,
+with sizes 7, 5 and 3. Input means are (0.22,0.23), (0.22,0.80) and
+(0.79,0.48), with covariance 0.07^2 I_2. Independently within each cluster,
+responses are normal with respective means 2, 7 and 12 and standard deviation
+0.4. The displayed responses and coordinates are stored to three decimals.
+This is a chosen illustrative tree, not a claim that CART fitted these splits.
+At the root all 15 observations are eligible. At the second internal node,
+highlight the 12 satisfying x_1 <= 0.45: its own x_2 decision has not yet been
+applied. The three leaves contain 7, 5 and 3 observations respectively.
+Their displayed predictions are computed from the stored response values.
+The overall mean is 5.871. The constant-mean predictor has training MSE
+15.273196, whereas the tree has training MSE 0.2540931454, both evaluated on
+all 15 observations and using unrounded predictions. The leaf MSEs are
+0.3554591020, 0.1643541600 and 0.1671375556. The overall tree MSE weights these
+by 7/15, 5/15 and 3/15; it is not their unweighted average. All MSEs divide by
+the number of evaluated observations, without a degrees-of-freedom correction.
+:::
+
+### The same decisions cut the input space
+
+:::: {.columns}
+::: {.column width="38%"}
+::: {.eqbox title="Leaf R₁: 7 observations" colour="blue"}
+$$\begin{aligned}
+R_1=\{x:\;&x_1\leq0.45,\\
+&x_2\leq0.60\}.
+\end{aligned}$$
+:::
+
+::: {.eqbox title="Leaf R₂: 5 observations" colour="purple"}
+$$\begin{aligned}
+R_2=\{x:\;&x_1\leq0.45,\\
+&x_2>0.60\}.
+\end{aligned}$$
+:::
+
+::: {.eqbox title="Leaf R₃: 3 observations" colour="red"}
+$$R_3=\{x:\ x_1>0.45\}.$$
+:::
+:::
+::: {.column width="62%"}
+{{< include computer_code/lecture4_tree_cuts.qmd >}}
+:::
+::::
+
+- The first cut spans the space; the second cuts **only the region reaching its node**.
+
+::: {.notes}
+The data, thresholds and leaf means are identical to the previous slide.
+The vertical cut x_1=0.45 spans the full square. The horizontal cut x_2=0.60
+is restricted to x_1 <= 0.45. Ask why extending it into the right-hand region
+would describe a different partition. Each small query box points to the
+line created by the corresponding decision in the tree.
+:::
+
+## How to build a tree
+### the CART strategy
+
+The most common strategy is the so-called CART (Classification and Regression Trees). For training indices $I$ at the current node, define
+
+$$I_L(k,s)=\{i\in I:x_{ik}\leq s\},\qquad I_R(k,s)=I\setminus I_L(k,s).$$
+
+::: {.eqbox title="Least-squares split"}
+$$\min_{k,s}\left\{
+\sum_{i\in I_L(k,s)}(y_i-\bar y_L)^2+
+\sum_{i\in I_R(k,s)}(y_i-\bar y_R)^2
+\right\}.$$
+:::
+
+- Search only **admissible** splits, satisfying minimum child sizes.
+- For a numerical feature, candidate thresholds lie between consecutive distinct observed values.
+- Repeat within each child: this is [greedy recursive binary splitting]{.blue}.
+
+### Why does a split reduce squared error?
+
+::: {#prp-tree-split-gain name="Between-child variation" block-style="6"}
+Let a node with $n_R=n_L+n_U$ observations split into nonempty children $L,U$. Then
+
+$$\RSS(R)-\RSS(L)-\RSS(U)
+=\frac{n_Ln_U}{n_R}(\bar y_L-\bar y_U)^2\geq0.$$
+:::
+
+- A useful split separates [different response means]{.purple}.
+- The factor $n_Ln_U/n_R$ accounts for the child sizes.
+- Training error cannot increase; this alone says **nothing about test error**.
+
+::: {.notes}
+Here U denotes the other child, avoiding a clash between parent R and right R.
+Expand y_i minus the parent mean inside each child. The cross terms vanish.
+The reduction is n_L(mean_L-mean_R)^2+n_U(mean_U-mean_R)^2.
+Use mean_R=(n_L mean_L+n_U mean_U)/n_R to obtain the stated expression.
+:::
+
+### A complete split calculation
+
+At one node, consider the observations
+
+| $x_i$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| $y_i$ | $1$ | $1$ | $2$ | $4$ | $5$ | $5$ |
+
+Then
+
+$$\bar y=3,\qquad \RSS(R)=18.$$
+
+and the potential thresholds:
+
+| Threshold $s$ | $\bar y_L$ | $\bar y_R$ | $\RSS(L)+\RSS(R_R)$ |
+|:--|--:|--:|--:|
+| $1.5$ | $1$ | $17/5$ | $66/5$ |
+| $2.5$ | $1$ | $4$ | $6$ |
+| $3.5$ | $4/3$ | $14/3$ | $4/3$ |
+| $4.5$ | $2$ | $5$ | $6$ |
+| $5.5$ | $13/5$ | $5$ | $66/5$ |
+
+::: {.eqbox colour="purple"}
+$$s^*=3.5,\qquad \text{gain}=18-\frac43=\frac{50}{3}.$$
+:::
+
+### A complete split calculation
+
+{{< include computer_code/lecture4_split_explorer.qmd >}}
+
+
+::: {.notes}
+Use the six observations from the preceding calculation. The browser computes
+only six-point sums. The static worked example remains available above.
+With minimum leaf size three, only the central candidate is admissible.
+:::
+
+### Exercise: derive and interpret the gain
+
+::: {#exr-tree-split-gain name="What does a split achieve?" block-style="6"}
+1. Prove @prp-tree-split-gain by decomposing deviations around the parent mean.
+2. Characterise exactly when a nonempty split has zero gain.
+3. If both children are split again, explain why the training RSS cannot increase.
+4. Does this imply that the deepest tree has the smallest prediction risk? Justify your answer.
+:::
+
+::: {.notes}
+Work on parts 1--2 for about four minutes; discuss 3--4 together.
+Equality holds precisely when the two child means agree. Refinement enlarges
+the set of piecewise constant fits, but estimating more constants introduces
+variance. Training and population risk are different objectives.
+:::
+
+### The recursive algorithm
+
+{{< include computer_code/lecture4_cart.qmd >}}
+
+- **CART:** Classification And Regression Trees.
+- Regression uses squared-error reduction; classification uses impurity reduction.
+- Depth limits, minimum leaf size and pruning determine the final complexity.
+
+::: {.notes}
+A minimum-gain stopping rule is another possible option, but a strictly
+positive gain requirement can prevent finding XOR. A permitted zero-gain
+split can enable useful descendants. This distinction is the next exercise.
+:::
+
+### Classification: estimate proportions within a leaf
+
+Let $y_i\in\{1,\ldots,K\}$.
+
+::: {.eqbox title="Leaf probabilities and class prediction"}
+$$\widehat p_{jk}=\frac1{n_j}\sum_{i\in I_j}\ind{y_i=k},
+\qquad \widehat g(x)=\arg\max_k\widehat p_{jk}\quad(x\in R_j).$$
+:::
+
+| Node impurity $Q(p)$ | Formula | Interpretation |
+|:--|:--|:--|
+| Gini | $1-\sum_k p_k^2$ | Disagreement of two independent labels drawn from $p$ |
+| Entropy | $-\sum_k p_k\log p_k$ | Average log loss of the node proportions |
+| Misclassification | $1-\max_k p_k$ | Error of the majority class |
+
+Use $0\log0=0$; fix a convention for ties.
+
+### Classification: weight the children correctly
+
+::: {.eqbox title="Impurity reduction at a node"}
+$$\Delta Q=Q(p)-\frac{n_L}{n_R}Q(p_L)-\frac{n_U}{n_R}Q(p_U).$$
+:::
+
+- Here $R$ is the parent; $L,U$ are its children.
+- Choose the admissible split with the largest reduction.
+- Gini and entropy detect changes in proportions even when the **majority class stays the same**.
+- Example: equal-sized children with positive-class proportions $0.6,1$ have parent proportion $0.8$.
+
+$$\Delta Q_{\rm Gini}=0.32-\tfrac12(0.48+0)=0.08,
+\qquad \Delta Q_{\rm error}=0.$$
+
+::: {.notes}
+Concavity of the three listed impurity functions gives nonnegative reduction
+because p is the child-size weighted average of p_L and p_U. For two classes
+the Gini formula is 2p(1-p). Misclassification can miss a useful improvement
+in probability estimates. The displayed errors are .2-.5(.4+0)=0.
+:::
+
+### Exercise: a greedy method can miss an interaction
+
+::: {#exr-tree-xor name="XOR and zero-gain splits" block-style="6"}
+The four equally weighted observations are
+
+$$\begin{array}{c|cccc}
+(x_1,x_2)&(0,0)&(0,1)&(1,0)&(1,1)\\
+y&0&1&1&0
+\end{array}.$$
+
+1. Show that every admissible root split has zero Gini gain.
+2. Construct a tree of depth two with zero training error.
+3. Explain why stopping whenever the best gain is zero can fail.
+:::
+
+::: {.notes}
+Independent work if time is short. At the root p=.5 and each possible child
+also has p=.5. Split first on either feature, then split each child on the
+other. The leaves are pure. A one-step search cannot see the eventual gain.
+:::
+## Training and regularization
+### Depth controls the scale of adaptation
+
+![Trees of increasing depth fitted to the same simulated regression data.](images/lecture4_depth.png){width="94%" fig-alt="Three regression fits with depth one, depth three and unrestricted depth. Greater depth creates finer steps and fits more noise. Predictions remain constant beyond the observed input range."}
+
+- A **stump** has one split and two leaves; increasing depth creates smaller regions.
+- Fine partitions can fit noise. Outside the data range, a regression tree continues its outer leaf predictions.
+
+### Regularise the tree, then validate the choice
+
+:::: {.columns}
+::: {.column width="48%"}
+**Stop early**
+
+- Maximum depth.
+- Minimum observations in a leaf.
+- Maximum number of leaves.
+- Minimum impurity reduction.
+
+These limit which splits can be made.
+:::
+::: {.column width="52%"}
+**Grow, then prune**
+
+Start with a sufficiently large tree $T_{\max}$ and select a subtree:
+
+::: {.eqbox title="Cost-complexity pruning"}
+$$\widehat T_\alpha\in\arg\min_{T\preceq T_{\max}}
+\left\{\frac{\RSS(T)}n+\alpha|T|\right\}.$$
+:::
+
+$|T|$ is its number of leaves; $\alpha\geq0$.
+:::
+::::
+
+- Select complexity using **validation or cross-validation**.
+- In each fold, grow and prune using that fold's **training observations only**.
+- This optimises over subtrees of $T_{\max}$, not over every possible tree.
+
+
+# Bagging and random forests {section-time="70"}
+
+### Motivation: trees are unstable
+
+{{< include computer_code/lecture4_instability_data.qmd >}}
+{{< include computer_code/lecture4_instability_explorer.qmd >}}
+
+::: {.notes}
+The 150 inputs are simulated with sklearn.datasets.make_moons, noise 0.24,
+random_state 8. All settings are fixed across fits: CART with Gini impurity,
+maximum depth 4, minimum 3 observations per leaf, random_state 2. The five
+numbered observations have indices 7, 19, 42, 86 and 121 (zero-based).
+Click the numbered observations to toggle their labels. All 32 subsets have been fitted
+in advance; the regions and complete trees shown are actual fitted models.
+Hovering over a tree node highlights its region in the corresponding plot.
+Click a node to keep its region selected while pointing elsewhere. Hovering
+temporarily overrides the selection; moving away restores it. Every label
+flip clears the selection and highlight before showing the reconstructed tree.
+Left branches mean yes; right branches mean no. Leaves display their predicted
+class and sample count. Query values in tree boxes are rounded to two decimals;
+the hover text gives three, and the plotted cuts use the stored thresholds.
+The purple percentage is the exact fraction of the displayed rectangle on
+which the fitted predictions disagree, computed by intersecting leaf regions.
+It is neither a test error nor the fraction of training observations affected.
+Some label flips change no predicted region. This is a sensitivity
+demonstration, not a claim that every perturbation changes a tree substantially.
+The first split affects the observations available to all its descendants.
+Can averaging flexible trees reduce this variability?
+:::
+
+
+### A comparison
+
+{{< include computer_code/lecture4_stability_comparison_data.qmd >}}
+{{< include computer_code/lecture4_stability_comparison.qmd >}}
+
+::: {.notes}
+The same 150 observations and five label toggles as on the preceding slide.
+All three panels start with the original labels; clicking a numbered observation
+in any panel changes that label in all three fits. No trees are drawn here.
+The model settings are fixed across all 32 label subsets.
+
+CART uses the preceding slide's settings. Kernel ridge classification fits
+targets 2y-1 with k(x,z)=exp(-||x-z||^2/(2 ell^2)), ell=0.5, and lambda=0.01
+in the average squared-error objective. sklearn's KernelRidge therefore uses
+alpha=n lambda=1.5 and gamma=1/(2 ell^2)=2. Predict class 1 when the fit is positive.
+The fully connected network has architecture 2-16-1, sigmoid activation in the
+hidden and output layers, binary cross-entropy, and sklearn's L2 alpha=0.03.
+MLPClassifier uses L-BFGS, at most 2000 iterations, and random_state=2 for every
+refit, so the initial weights are held fixed while labels change.
+
+The dashed line is each model's original boundary. Purple shading marks changes
+relative to that model's original predictions. Percentages approximate area on
+a common 300-by-198 uniform grid of cell centres; unlike the preceding slide's
+exact CART calculation, all three percentages here use the same grid estimate.
+The smooth contours are sampled from fitted predictions on that grid.
+This illustrates sensitivity for these particular settings, not a general
+ranking of the stability or predictive accuracy of the three model families.
+Generate the fitted regions separately with
+python lectures/computer_code/lecture4_stability_comparison.py.
+:::
+
+## Bootstrapping and forests
+
+### The bootstrap: resample observations with replacement
+
+::: {#def-tree-bootstrap name="Pairs bootstrap sample"}
+Conditional on $\D$, draw independent indices
+
+$$I_1^*,\ldots,I_n^*\sim\operatorname{Uniform}\{1,\ldots,n\},$$
+
+and form $\D^*=\{(x_{I_r^*},y_{I_r^*}):r=1,\ldots,n\}$, retaining repetitions.
+:::
+
+For example, $(1,2,3,4,5,6)$ may become $(2,2,6,1,6,4)$.
+
+- Each bootstrap sample contains **$n$ draws**, not necessarily $n$ distinct observations.
+- This samples from the **empirical distribution** $\widehat P_n$ of the observed pairs.
+- Here resampling builds an ensemble. We do not need a theorem about bootstrap confidence intervals.
+
+### How much of the sample does one tree see?
+
+An observation $i$ is omitted precisely when all $n$ draws avoid it:
+
+::: {.eqbox colour="purple"}
+$$\Prob(i\text{ omitted}\mid\D)=\left(1-\frac1n\right)^n\longrightarrow e^{-1}\approx0.368.$$
+:::
+
+Consequently,
+
+$$\E[\text{number of distinct sampled indices}\mid\D]
+=n\left[1-\left(1-\frac1n\right)^n\right]\approx0.632n.$$
+
+- The omitted observations are called [out-of-bag]{.blue} (**OOB**).
+- Repeated indices contribute repeated observations when fitting the tree.
+
+### Bagging: average bootstrap fits
+
+Let $T(x;\D^*)$ .be a tree fitted to one bootstrap sample.
+
+::: {#def-tree-bagging name="Bootstrap aggregation" block-style="2"}
+Using independent bootstrap samples conditional on $\D$, define
+
+$$\widehat f_B(x)=\frac1B\sum_{b=1}^B T(x;\D_b^*).$$
+:::
+
+- [Bagging]{.blue} = **bootstrap aggregating**.
+- Fit many flexible trees and average their predictions.
+- Classification can combine **class votes** or **leaf probabilities**; specify which rule is used.
+- Each fit can be computed independently once the data are fixed.
+
+### Averaging can stabilise the fitted function
+
+![Fits obtained from thirty independently simulated training sets, using a single tree or bagging.](images/lecture4_bagging.png){width="91%" fig-alt="Thirty light fitted curves for single regression trees and for ensembles of eighty bootstrap trees. The bagged curves vary less between training sets. Dark curves are their mean fits, and the dashed curve is the true mean."}
+
+- Each light curve uses a **new training set** from the same regression model.
+- There is only one input feature: the ensemble here is **bagging**.
+- Averaging reduces some variability; it need not remove bias or observation noise.
+
+### First source of randomness: generating the ensemble
+
+Fix $x$ and the observed data $\D$. Suppose the tree fits use independent random seeds:
+
+$$\mu_{\D}(x)=\E[T_b(x)\mid\D],\qquad
+v_{\D}(x)=\Var(T_b(x)\mid\D)<\infty.$$
+
+::: {#prp-tree-conditional-variance name="Monte Carlo error of bagging" block-style="2"}
+Conditional on $\D$, identically distributed independent tree predictions satisfy
+
+$$\E[\widehat f_B(x)\mid\D]=\mu_{\D}(x),\qquad
+\Var(\widehat f_B(x)\mid\D)=\frac{v_{\D}(x)}B.$$
+:::
+
+- More trees give a more accurate approximation to **the infinite-ensemble prediction** $\mu_{\D}(x)$.
+- The infinite ensemble still depends on our particular training data.
+
+### Second source of randomness: collecting the data
+
+The law of total variance gives
+
+::: {.eqbox title="Averaging removes only one term" colour="purple"}
+$$\Var(\widehat f_B(x))
+=\Var_{\D}(\mu_{\D}(x))
++\frac1B\E_{\D}[v_{\D}(x)].$$ {#eq-tree-total-variance}
+:::
+
+- The second term is **ensemble simulation variance**; it tends to zero.
+- The first is **training-sample variance** of the infinite ensemble; it remains.
+- Thus increasing $B$ does not make all uncertainty disappear.
+
+For a fixed target $f_*(x)$, the squared prediction error also contains
+
+$$\bigl(\E_{\D}[\mu_{\D}(x)]-f_*(x)\bigr)^2.$$
+
+::: {.notes}
+These expectations include the bootstrap and any feature randomisation inside
+T_b. At a fixed x, tree randomisations are iid conditional on D. Their
+unconditional covariance is Var_D(mu_D), since their conditional covariance
+is zero. Adding irreducible response noise gives error for predicting a new Y.
+:::
+
+### The familiar correlation formula
+
+::: {#prp-tree-correlated-average name="Averaging correlated predictors" block-style="6"}
+If $T_1(x),\ldots,T_B(x)$ have common variance $\sigma^2>0$ and common pairwise correlation $\rho$, then
+
+$$\Var\left(\frac1B\sum_{b=1}^B T_b(x)\right)
+=\sigma^2\left[\rho+\frac{1-\rho}{B}\right].$$
+:::
+
+- Expand the variance: $B$ diagonal terms and $B(B-1)$ covariance terms.
+- With independently randomised trees sharing $\D$, their **unconditional** dependence comes from the common data.
+- We want useful individual trees with predictions that are [less correlated]{.purple} across training samples.
+
+::: {.notes}
+Do not confuse this unconditional formula with conditional independence given
+the data. Under the preceding setup, sigma^2=Var_D(mu_D)+E_D(v_D) and
+rho sigma^2=Var_D(mu_D). Therefore the two formulae agree exactly.
+The proposition is a variance identity, not a generalisation guarantee.
+:::
+
+### Exercise: what can bagging change?
+
+::: {#exr-tree-bagging-mean name="A stable estimator and a variance identity" block-style="6"}
+1. Suppose the base predictor is the bootstrap response mean $\bar y^*$. Show that $\E[\bar y^*\mid\D]=\bar y$. What is the infinite bagged predictor?
+2. Prove @prp-tree-correlated-average by expanding the variance of the sum.
+3. Explain why conditional independence of the randomised fits does not imply unconditional independence.
+:::
+
+::: {.notes}
+For part 1, E[y_{I_r^*}|D]=n^{-1}sum_i y_i. Averaging a stable sample mean
+does not change the infinite-ensemble prediction. In fact its conditional
+variance is n^{-1} times the empirical response variance with denominator n.
+For part 3, all fits share the same randomly collected training sample.
+Choose part 1 for a brief in-class discussion; leave the rest for independent work.
+:::
+
+### Random forests: randomise the candidate features
+
+::: {#def-tree-random-forest name="Random forest" block-style="2"}
+Fit trees on bootstrap samples. At **each internal node**, draw $q$ candidate features from the $d$ available features, and choose the best admissible split among them.
+:::
+
+- Draw the candidate subset [afresh at every node]{.red}, not once per tree.
+- $q=d$ recovers ordinary bagged trees, with the same remaining settings.
+- Smaller $q$ can prevent one strong feature from dominating every tree's early splits.
+- Too little choice can also make the individual trees worse: **tune the balance**.
+
+[Breiman and Cutler's description](https://www.stat.berkeley.edu/~breiman/RandomForests/cc_home.htm) specifies this nodewise randomisation.
+
+### Building and combining the trees
+
+{{< include computer_code/lecture4_forest.qmd >}}
+
+For classification, one possible convention is
+
+$$\widehat p_k(x)=\frac1B\sum_{b=1}^B\widehat p_{bk}(x),
+\qquad \widehat g(x)=\arg\max_k\widehat p_k(x).$$
+
+- This averages **probabilities**, whereas majority voting averages class indicators.
+- They can give different predictions when the leaves are not pure.
+
+::: {.notes}
+The original Breiman classifier uses votes; scikit-learn averages leaf
+probabilities. The comparison experiment uses the latter, matching its
+RandomForestClassifier implementation. Bootstrap multiplicities count in
+the leaf class proportions.
+:::
+
+### Out-of-bag prediction
+
+Let $\mathcal B_i=\{b:i\text{ is absent from bootstrap sample }b\}$.
+
+::: {.eqbox title="Predict an observation only with trees that did not train on it"}
+$$\widehat f_{\mathrm{OOB},i}(x_i)
+=\frac1{|\mathcal B_i|}\sum_{b\in\mathcal B_i}T_b(x_i),
+\qquad
+\widehat{\mathcal R}_{\mathrm{OOB}}
+=\frac1n\sum_{i=1}^n\ell(y_i,\widehat f_{\mathrm{OOB},i}(x_i)).$$
+:::
+
+- This formula assumes $|\mathcal B_i|>0$ for every $i$; otherwise increase $B$ or omit and report uncovered cases.
+- For classification, aggregate votes or probabilities **within $\mathcal B_i$** before computing the loss.
+- With many trees, each observation has approximately $0.368B$ OOB predictors.
+
+### What OOB evaluation does and does not provide
+
+- It estimates predictive performance without a separate validation split for that fitted ensemble.
+- It is **not training error**: tree $b$ cannot evaluate its own training observations as OOB cases.
+- Repeatedly choosing settings by OOB error can make the selected error optimistic.
+- Evaluate the final chosen procedure on an **untouched test set**, when available.
+- For time series, repeated subjects or spatial dependence, use a split that respects that structure; ordinary row resampling is not a substitute.
+
+::: {.box title="The roles of the data" block-style="6"}
+Fit on training data; select using validation, cross-validation or OOB estimates; report final performance using observations reserved for evaluation.
+:::
+
+### Which forest settings control what?
+
+| Setting | Main role | What should be checked? |
+|:--|:--|:--|
+| Number of trees $B$ | Accuracy of ensemble averaging | Stability of predictions and OOB/validation error |
+| Candidate features $q$ | Diversity versus individual tree quality | OOB/validation performance |
+| Minimum leaf size | Local averaging and tree complexity | Noise sensitivity and bias |
+| Maximum depth | Interaction and partition complexity | Underfitting versus overfitting |
+| Bootstrap sample size | Randomisation and data per tree | Prediction and computational cost |
+
+- Adding trees approaches a limiting ensemble; error curves need not be monotone.
+- **More trees** and **deeper trees** are different changes.
+- A forest may still fit poorly, overfit through its other settings, or fail under distribution shift.
+
+### Exercise: OOB coverage and honest evaluation
+
+::: {#exr-tree-oob name="Who is allowed to predict whom?" block-style="6"}
+1. Derive the expected number of distinct indices in one bootstrap sample.
+2. For $B$ independent bootstrap samples, show that
+   $$\Prob(|\mathcal B_i|=0\mid\D)=\left[1-\left(1-\frac1n\right)^n\right]^B.$$
+3. A researcher selects $q$, depth and leaf size by the smallest OOB error, then reports that same error as final performance. Explain the selection issue and propose an evaluation procedure.
+:::
+
+::: {.notes}
+For part 1 sum inclusion indicators. For part 2, each tree independently
+includes i with probability 1-(1-1/n)^n. Coverage events for different
+observations within one bootstrap sample need not be independent.
+For part 3, use a held-out test set or an outer validation loop around the
+entire selection process. Use selected parts if there is class time.
+:::
+
+# AdaBoost and gradient boosting {section-time="70"}
+
+### Change the combination rule
+
+| Bagging / random forests | Boosting |
+|:--|:--|
+| Fit randomised predictors independently given the data | Fit each new predictor using the current ensemble |
+| Average their predictions | Add weighted corrections to a score |
+| Often use large, flexible trees | Often use stumps or shallow trees |
+| More trees refine an average | More rounds enlarge the fitted additive model |
+
+::: {.eqbox title="An additive score" colour="purple"}
+$$F_M(x)=F_0(x)+\sum_{m=1}^M\alpha_m h_m(x).$$
+:::
+
+The question is how to choose **$h_m$** and **$\alpha_m$**.
+
+### Binary classification: scores and margins
+
+For AdaBoost, use labels $y_i\in\{-1,+1\}$ and classifiers $h_m(x)\in\{-1,+1\}$.
+
+- Predict $\widehat g(x)=\sgn(F_M(x))$; fix the class returned when $F_M(x)=0$.
+- The **margin** of observation $i$ is $y_iF_M(x_i)$.
+- A positive margin means a correct prediction; a negative margin means an incorrect one.
+
+::: {.eqbox title="Exponential empirical loss"}
+$$L(F)=\frac1n\sum_{i=1}^n e^{-y_iF(x_i)},
+\qquad
+\ind{y_iF(x_i)\leq0}\leq e^{-y_iF(x_i)}.$$
+:::
+
+The loss penalises **large negative margins** especially strongly.
+
+### Fix the old score, add one classifier
+
+Set $F_0=0$ and consider $F_m=F_{m-1}+\alpha h$.
+
+$$\begin{aligned}
+L(F_{m-1}+\alpha h)
+&=\frac1n\sum_i e^{-y_iF_{m-1}(x_i)}e^{-\alpha y_ih(x_i)}\\
+&=L(F_{m-1})\sum_i w_i^{(m)}e^{-\alpha y_ih(x_i)},
+\end{aligned}$$
+
+where
+
+::: {.eqbox title="The weights come from the current loss" colour="purple"}
+$$w_i^{(m)}=\frac{e^{-y_iF_{m-1}(x_i)}}{\sum_j e^{-y_jF_{m-1}(x_j)}}.$$
+:::
+
+Observations with small or negative margins receive more weight.
+
+### Choose the classifier by weighted error
+
+For a candidate $h$, let
+
+$$\varepsilon(h)=\sum_i w_i^{(m)}\ind{y_i\ne h(x_i)}.$$
+
+Since $y_ih(x_i)$ is $+1$ or $-1$,
+
+::: {.eqbox title="The one-step exponential objective"}
+$$\sum_i w_i^{(m)}e^{-\alpha y_ih(x_i)}
+=(1-\varepsilon(h))e^{-\alpha}+\varepsilon(h)e^\alpha.$$
+:::
+
+- For fixed $\alpha>0$, this is increasing in $\varepsilon(h)$.
+- Fit $h_m$ to minimise **weighted misclassification error**, often over decision stumps.
+- Weighted fitting needs no bootstrap resampling; the weights can be used directly.
+
+::: {.notes}
+The exact derivation searches a classifier family using weighted 0--1 error.
+A classification tree grown by weighted Gini is a practical surrogate, not
+necessarily its exact minimiser. For stumps it is feasible to enumerate
+thresholds, select weighted-majority labels and compare weighted errors.
+:::
+
+### Optimise the coefficient exactly
+
+For $0<\varepsilon_m<1/2$, differentiate
+
+$$Z_m(\alpha)=(1-\varepsilon_m)e^{-\alpha}+\varepsilon_m e^\alpha.$$
+
+The equation $Z_m'(\alpha)=0$ gives $e^{2\alpha}=(1-\varepsilon_m)/\varepsilon_m$.
+
+::: {#prp-tree-adaboost-step name="AdaBoost coefficient" block-style="6"}
+$$\alpha_m=\frac12\log\frac{1-\varepsilon_m}{\varepsilon_m},
+\qquad Z_m=2\sqrt{\varepsilon_m(1-\varepsilon_m)}<1.$$
+:::
+
+- $Z_m''(\alpha)>0$: this is the unique minimum.
+- A smaller weighted error receives a **larger positive coefficient**.
+- The factor $1/2$ belongs to our $\{-1,+1\}$ score convention.
+
+### Update the weights
+
+::: {.eqbox title="Normalised AdaBoost update"}
+$$w_i^{(m+1)}
+=\frac{w_i^{(m)}e^{-\alpha_m y_ih_m(x_i)}}{Z_m}.$$
+:::
+
+| Observation | $y_ih_m(x_i)$ | Unnormalised multiplier |
+|:--|:--:|:--:|
+| Correctly classified | $+1$ | $e^{-\alpha_m}$ |
+| Incorrectly classified | $-1$ | $e^{\alpha_m}$ |
+
+- An incorrect observation becomes more influential **relative to** a correct one.
+- The relative multiplier is $e^{2\alpha_m}=(1-\varepsilon_m)/\varepsilon_m$.
+- A difficult point can represent useful structure, an outlier or a wrong label.
+
+### Exercise: one update changes the next problem
+
+::: {#exr-tree-adaboost-weights name="Balancing correct and incorrect observations" block-style="6"}
+1. Starting from four equal weights, suppose a classifier makes exactly one error. Find $\alpha_1$ and the four updated weights.
+2. Prove that, after any exact unshrunk update with $0<\varepsilon_m<1/2$, the total new weight on the observations misclassified by $h_m$ is exactly $1/2$.
+3. Explain why repeating the same classifier cannot produce another strictly positive optimal coefficient.
+:::
+
+::: {.notes}
+alpha=.5 log 3. The incorrect case has weight .5; each correct case has
+weight 1/6. In general the new error mass is epsilon exp(alpha)/Z=.5.
+The old classifier therefore has error .5 under the new weights, giving
+optimal coefficient zero. This identity need not hold with shrinkage.
+Allow a brief calculation of part 1 in class; leave part 2 as independent work.
+:::
+
+### AdaBoost as an algorithm
+
+{{< include computer_code/lecture4_adaboost.qmd >}}
+
+::: {.notes}
+The pseudocode uses the unshrunk binary derivation from these slides, not a
+library-specific multiclass normalisation. In floating-point code, clip
+errors away from zero and use log weights or another stable normalisation.
+A perfect base classifier can be returned directly; its training error is zero.
+:::
+
+### When does the argument help?
+
+- The **weak-learning condition** asks for an edge on every round:
+  $$0<\varepsilon_m\leq\frac12-\gamma,\qquad0<\gamma<\frac12.$$
+- Then unshrunk AdaBoost has the training-error bound
+
+::: {.eqbox colour="purple"}
+$$\frac1n\sum_i\ind{y_iF_M(x_i)\leq0}
+\leq L(F_M)=\prod_{m=1}^M Z_m
+\leq e^{-2\gamma^2M}.$$
+:::
+
+- This is a **conditional guarantee**: the edge must keep holding for the changing weights.
+- It concerns **training error**, not an automatic bound on test error.
+- At $\varepsilon_m=1/2$, $\alpha_m=0$; at $\varepsilon_m=0$, the formal optimum is infinite.
+
+::: {.notes}
+The appendix proves the product identity and edge bound. Do not spend class
+time on it unless the students are comfortable with the preceding derivation.
+For an error above .5, flip the classifier if the family permits it, then
+recompute the error. A zero-error classifier is handled by stopping or a
+finite coefficient convention rather than evaluating log(1/0).
+:::
+
+### From exponential loss to other losses
+
+AdaBoost obtained a particularly simple update because $y_ih(x_i)\in\{-1,+1\}$.
+
+For a differentiable loss, we still want
+
+::: {.eqbox title="Forward stagewise fitting"}
+$$F_m=F_{m-1}+\nu h_m,\qquad 0<\nu\leq1.$$
+:::
+
+- Keep the old score fixed and add a useful correction.
+- Directly optimising a tree and its leaf values for an arbitrary loss can be difficult.
+- Use the [negative gradient]{.blue} to construct a simpler regression problem.
+- This gives **gradient boosting**, connecting back to gradient descent in Unit 1.
+
+### Gradient descent in the vector of fitted values
+
+Write $z_i=F(x_i)$ and $\mathcal L(z)=n^{-1}\sum_i\ell(y_i,z_i)$.
+
+::: {.eqbox title="Pseudo-responses at round m" colour="purple"}
+$$r_{im}=-\left.\frac{\partial\ell(y_i,z)}{\partial z}
+\right|_{z=F_{m-1}(x_i)}.$$
+:::
+
+- The negative gradient of $\mathcal L$ is $r_m/n$; the common factor can be absorbed into the step size.
+- An arbitrary vector correction does not define predictions at new inputs.
+- Fit a **small regression tree** to the pairs $(x_i,r_{im})$:
+
+$$h_m\approx\arg\min_{h\in\mathcal H}\sum_i(r_{im}-h(x_i))^2.$$
+
+Here $\mathcal H$ is the chosen family of shallow regression trees.
+
+### Squared loss: fit the residuals
+
+For $\ell(y,z)=\tfrac12(y-z)^2$,
+
+$$r_{im}=y_i-F_{m-1}(x_i).$$
+
+::: {.eqbox title="Gradient boosting for regression"}
+$$F_0(x)=\bar y,\qquad
+F_m(x)=F_{m-1}(x)+\nu h_m(x).$$
+:::
+
+1. Compute residuals from the current fitted function.
+2. Fit a shallow regression tree to those residuals.
+3. Add a fraction $\nu$ of that correction; repeat.
+
+The old trees are **not refitted** at each round.
+
+### Explore successive corrections {#lecture4-boosting-demo}
+
+{{< include computer_code/lecture4_boosting_data.qmd >}}
+{{< include computer_code/lecture4_boosting_explorer.qmd >}}
+
+- The data, tree depth and learning rate $\nu=0.1$ are fixed; change the **number of trees**.
+- Observe the fitted function and the training/validation MSE.
+
+::: {.notes}
+Predictions are generated beforehand by lecture4_figures.py. The control
+selects stored stages, including the validation minimum. No Python runs in
+the page. Show the early underfit, then the improvement, then late overfit.
+The static illustration on the later model-selection slide provides the
+same lesson for print and readers without the interactive runtime.
+:::
+
+### Logistic loss: fit probability residuals
+
+Now encode the binary labels as $a_i\in\{0,1\}$ and use a **log-odds score** $F$:
+
+$$p(x)=\frac{1}{1+e^{-F(x)}},\qquad
+\ell(a,F)=\log(1+e^F)-aF.$$
+
+::: {.eqbox title="Negative gradient for binary log loss" colour="purple"}
+$$r_{im}=a_i-p_{m-1}(x_i),\qquad
+F_0=\log\frac{\bar a}{1-\bar a},\quad 0<\bar a<1.$$
+:::
+
+- Fit a **regression tree** to $a_i-p_{m-1}(x_i)$, even though the task is classification.
+- Add corrections to the **score**; transform to probabilities afterwards.
+- This $F$ is a full log-odds score; AdaBoost's exponential-loss score uses a different scale.
+
+::: {.notes}
+The derivative is sigmoid(F)-a. The best constant solves sigmoid(F_0)=mean(a).
+If all labels agree, the unregularised constant optimum is infinite; handle
+the one-class problem separately or use a finite regularisation convention.
+The population exponential-loss optimum is half the log odds; the logistic
+score used here is the full log odds. Avoid silently switching conventions.
+:::
+
+### Fit the structure, then choose the leaf corrections
+
+Suppose the tree fitted to $r_{im}$ chooses regions $R_{1m},\ldots,R_{J_m,m}$.
+
+::: {.eqbox title="Leafwise optimisation of the original loss"}
+$$\begin{aligned}
+\gamma_{jm}&\in\arg\min_{\gamma\in\R}
+\sum_{i:x_i\in R_{jm}}\ell(y_i,F_{m-1}(x_i)+\gamma),\\
+F_m(x)&=F_{m-1}(x)+\nu\sum_{j=1}^{J_m}\gamma_{jm}\ind{x\in R_{jm}}.
+\end{aligned}$$
+:::
+
+- For squared loss, $\gamma_{jm}$ is the **mean residual** in that leaf.
+- For other losses, the leaf means of the pseudo-responses need not minimise the original loss.
+- A line search or a Newton approximation can determine the leaf corrections.
+- If no finite minimiser exists, use a bounded or regularised correction.
+
+::: {.notes}
+For logistic loss, use a_i as the label in the general formula. An exact
+finite leaf minimiser need not exist for a leaf with only one class; its
+infimum can occur as gamma tends to plus/minus infinity. Use bounded searches,
+regularisation or finite Newton updates. This is covered in the appendix.
+:::
+
+### The general gradient boosting procedure
+
+{{< include computer_code/lecture4_gradient_boosting.qmd >}}
+
+- The regression tree selects a useful **direction and partition**.
+- The original loss determines the **leaf corrections**.
+- $\nu$ is **shrinkage**, and $M$ is the number of rounds.
+
+::: {.notes}
+The algorithm assumes the leafwise problems have minimisers or that the
+implementation uses finite approximate updates. With squared loss, leaf
+means give the exact correction. With logistic loss, the Newton version in
+the appendix is often used in practice. Differentiability is sufficient to
+define pseudo-responses, but does not alone guarantee successful fitting.
+:::
+
+### Exercise: why is a residual tree a descent direction?
+
+::: {#exr-tree-boosting-descent name="Residual fitting and optimisation" block-style="6"}
+For squared loss, let $r_i=y_i-F(x_i)$. A regression tree with nonempty leaves predicts the mean residual $h_i$ in each leaf.
+
+1. Prove that $\sum_i r_ih_i=\sum_i h_i^2$.
+2. Deduce that
+   $$\sum_i(r_i-\nu h_i)^2=\sum_i r_i^2-\nu(2-\nu)\sum_i h_i^2.$$
+3. When is the improvement strict for $0<\nu<2$? Why does this not guarantee better validation error?
+:::
+
+::: {.notes}
+Independent work. In a leaf with prediction c, sum_i r_i c=n_leaf c^2,
+because c is the residual mean. Summing gives part 1 and expanding the square
+gives part 2. Strict improvement occurs iff at least one leaf mean is nonzero.
+This is a projection identity on the fitted partition and holds even when
+the partition was chosen using the residuals. Validation residuals do not
+satisfy the same orthogonality identity.
+:::
+
+### Regularisation: choose how much to correct
+
+![A regression boosting fit and its training and validation error curves.](images/lecture4_boosting.png){width="88%" fig-alt="Left: one-tree, validation-selected and 400-tree regression fits. Right: training MSE falls with the number of trees, while validation MSE reaches a minimum and then rises."}
+
+- Control **learning rate $\nu$**, **number of rounds $M$**, **depth** and **leaf size** together.
+- Smaller $\nu$ usually requires more rounds; it does not remove the need to validate.
+- **Early stopping:** retain the model with the best validation loss.
+
+### Compare the three ensembles on the same problem
+
+For $X\sim N(0,I_{10})$, predict $A=\ind{\sum_{k=1}^{10}X_k^2>9.34}$.
+
+![Training and validation classification error as the number of trees grows.](images/lecture4_comparison.png){width="96%" fig-alt="Three panels plot training and validation misclassification rates for AdaBoost with stumps, a random forest and gradient boosting with depth-two trees, using the same simulated data split."}
+
+- Fixed simulation: 700 training and 1,700 validation observations; no test data are used for selection.
+- The base-tree complexities differ; this illustrates **learning behaviour**, not a universal ranking.
+- The validation labels guide model choice; a final test set would be needed for a final performance report.
+
+::: {.notes}
+This revisits the synthetic radial example from undergraduate class 17's
+published code. The new script uses a fixed independent split and stores
+figures beforehand. The forest curve averages probabilities, matching
+scikit-learn. The library AdaBoost run uses learning_rate=.5, whereas the
+algebra above derives an unshrunk binary-score version; library coefficient
+normalisations and shrinkage conventions should not be read off this graph.
+No claim that any method wins generally follows from one simulated dataset.
+:::
+
+### Choose the method by its mechanism
+
+| Method | What changes at each step? | Combination | Main complexity choices |
+|:--|:--|:--|:--|
+| Single tree | Recursive partition | One leaf prediction | Depth, leaves, pruning |
+| Bagging | Bootstrap sample | Average / votes | Tree complexity, ensemble size |
+| Random forest | Bootstrap sample and nodewise feature subset | Average / votes | Tree complexity, $q$, ensemble size |
+| AdaBoost | Observation weights | Weighted classifier score | Base learner, shrinkage, rounds |
+| Gradient boosting | Negative gradients and correction trees | Sum of score corrections | Loss, depth, shrinkage, rounds |
+
+- **Averaging:** stabilise useful randomised predictors.
+- **Boosting:** progressively reduce a chosen empirical loss.
+- For either approach, predictive performance remains an **empirical question requiring suitable validation**.
+
+# Optional derivations and further exercises
+
+### Pruning: when is it better to remove a branch?
+
+Let $T_t$ be the branch rooted at internal node $t$, with $|T_t|>1$ leaves. Let $\RSS(t)$ be the error if it is replaced by one fitted leaf.
+
+Compare the two costs:
+
+$$\frac{\RSS(T_t)}n+\alpha|T_t|,
+\qquad \frac{\RSS(t)}n+\alpha.$$
+
+::: {.eqbox title="Effective pruning threshold" colour="purple"}
+$$\alpha_t=\frac{\RSS(t)-\RSS(T_t)}{n(|T_t|-1)}.$$
+:::
+
+- At $\alpha=\alpha_t$, keeping and collapsing the branch have the same cost.
+- Weakest-link pruning repeatedly collapses branches with the smallest threshold, recomputing after pruning.
+- It produces a nested family of candidate subtrees; **validation chooses the penalty**.
+
+See the [CART pruning documentation](https://scikit-learn.org/stable/modules/tree.html#minimal-cost-complexity-pruning).
+
+### Exercise: a pruning decision
+
+::: {#exr-tree-pruning name="Cost and complexity" block-style="6"}
+For $n=100$, a branch has four leaves and $\RSS(T_t)=12$; collapsing it gives $\RSS(t)=30$.
+
+1. Find the value of $\alpha$ at which the two choices have equal penalised cost.
+2. Show that the collapsed branch is preferable for larger $\alpha$.
+3. Explain why applying this comparison independently to all original branches can fail when branches are nested.
+:::
+
+::: {.notes}
+alpha_t=18/(100*3)=.06. The cost difference, collapsed minus retained,
+is .18-3 alpha. Pruning descendants changes both the remaining branch RSS
+and its number of leaves, so the ancestor's threshold must be recomputed.
+:::
+
+### AdaBoost: prove the training-error bound
+
+With $w_i^{(1)}=1/n$ and the exact unshrunk updates,
+
+$$w_i^{(M+1)}=\frac{e^{-y_iF_M(x_i)}}{n\prod_{m=1}^M Z_m}.$$
+
+Summing over $i$ yields $L(F_M)=\prod_m Z_m$.
+
+::: {.eqbox colour="purple"}
+$$\begin{aligned}
+Z_m&=\sqrt{1-4(\tfrac12-\varepsilon_m)^2}
+\leq e^{-2(\tfrac12-\varepsilon_m)^2},\\
+\frac1n\sum_i\ind{y_iF_M(x_i)\leq0}
+&\leq\exp\left\{-2\sum_{m=1}^M(\tfrac12-\varepsilon_m)^2\right\}.
+\end{aligned}$$
+:::
+
+- Use $\log(1-u)\leq-u$ for $0\leq u<1$.
+- A uniform edge $\tfrac12-\varepsilon_m\geq\gamma$ gives $e^{-2\gamma^2M}$.
+- A noisy point can keep receiving large weights: a decreasing training loss need not mean improving generalisation.
+
+### Exercise: the population meaning of an exponential score
+
+::: {#exr-tree-exponential-score name="The factor of two in the score" block-style="6"}
+Fix $x$ and let $p=\Prob(Y=1\mid X=x)\in(0,1)$.
+
+1. Minimise $p e^{-F}+(1-p)e^F$ over $F\in\R$.
+2. Show that its minimiser has the Bayes classification sign.
+3. Compare it with the minimiser of logistic risk when the score represents full log odds. Explain the factor of two.
+:::
+
+::: {.notes}
+The exponential optimum is F*=.5 log(p/(1-p)); its sign agrees with p-.5.
+The second derivative is strictly positive. With 0/1 labels, expected
+logistic loss log(1+exp(F))-pF has optimum log(p/(1-p)).
+These are population calculations, not a statement that finite boosting
+automatically gives calibrated probabilities.
+:::
+
+### Why tree depth matters for boosting interactions
+
+A stump splits on one feature, so its prediction is a univariate step function.
+
+::: {#prp-tree-stump-additive name="Sums of stumps are additive" block-style="6"}
+Any finite sum of axis-aligned stumps can be written as
+
+$$F(x)=c+\sum_{k=1}^d f_k(x_k),$$
+
+where each $f_k$ is a univariate step function.
+:::
+
+- More stumps refine the univariate functions; they do not create arbitrary interactions in the **score**.
+- Deeper trees allow feature interactions within their paths.
+- A nonlinear transform of an additive score need not be additive on the probability scale.
+
+### Exercise: can stumps solve XOR?
+
+::: {#exr-tree-stumps-xor name="An expressiveness limit" block-style="6"}
+Return to @exr-tree-xor. Suppose an additive score is
+
+$$F(x_1,x_2)=c+f_1(x_1)+f_2(x_2).$$
+
+1. Show that $F(0,0)+F(1,1)=F(0,1)+F(1,0)$.
+2. Deduce that its four scores cannot have strictly negative signs at $(0,0),(1,1)$ and strictly positive signs at $(0,1),(1,0)$.
+3. What does this imply about the weak-learning condition for AdaBoost with stumps on the equally weighted XOR data?
+:::
+
+::: {.notes}
+Each univariate term appears once on each side. The proposed signs would
+make the left-hand sum negative and the right-hand sum positive. Every stump
+has weighted error at least .5 under the initial equal weights; no positive
+edge is available. A depth-two tree can fit all four labels.
+:::
+
+### Logistic boosting: finite Newton leaf corrections
+
+At the current score, let $p_i=\{1+e^{-F(x_i)}\}^{-1}$ and $a_i\in\{0,1\}$.
+
+$$\frac{\partial\ell_i}{\partial F}=p_i-a_i,
+\qquad \frac{\partial^2\ell_i}{\partial F^2}=p_i(1-p_i).$$
+
+A quadratic approximation within leaf $R_j$ gives
+
+::: {.eqbox title="One regularised Newton correction" colour="purple"}
+$$\gamma_j\approx
+\frac{\sum_{i:x_i\in R_j}(a_i-p_i)}
+{\sum_{i:x_i\in R_j}p_i(1-p_i)+\lambda},\qquad\lambda\geq0.$$
+:::
+
+- $\lambda$ penalises the **leaf correction** in this local quadratic problem.
+- Small denominators require care; use regularisation, bounded updates and shrinkage.
+- For a leaf containing one class only, an exact unpenalised logistic minimiser may lie at infinity.
+
+::: {.notes}
+Expand sum_i ell(a_i,F_i+gamma)+lambda gamma^2/2 at gamma=0 and differentiate.
+This slide derives a local update for a fixed leaf, not a complete XGBoost
+algorithm or a claim about how its tree structure is selected. It uses a
+full-log-odds score, so no additional factor of two appears in the denominator.
+:::
+
+### Interpreting an ensemble: predictive importance
+
+- **Impurity importance:** sum the training impurity reductions attributed to each feature, then aggregate over trees.
+- **Permutation importance:** on held-out data, permute a feature and measure the increase in loss.
+- A large impurity importance can reflect many candidate split points, as well as predictive information.
+- Correlated covariates can substitute for one another, complicating permutation importance.
+
+::: {.box title="Interpretation" block-style="6"}
+These measures describe a fitted predictor and a data distribution. They do not establish causal effects.
+:::
+
+See the [permutation importance guide](https://scikit-learn.org/stable/modules/permutation_importance.html).
+
+### Computational exercise: averaging versus correction
+
+::: {#exr-tree-computation name="Investigate the learning curves" block-style="6"}
+Use the simulation and fitting code in [lecture4_figures.py](computer_code/lecture4_figures.py).
+
+1. Repeat the radial classification experiment with several independent seeds and separate training, validation and test sets.
+2. Select forest settings and boosting stopping points using validation data; report test error only after selection.
+3. Compare stumps with depth-two or depth-three boosting trees. Relate the results to interactions and approximation error.
+4. Introduce training-label noise. Compare exponential-loss boosting with logistic-loss boosting, using repeated runs to distinguish systematic behaviour from simulation variability.
+:::
+
+# Reading and reproducibility
+
+### Reading and implementation details
+
+- **Starting point:** [Machine Learning 2026, classes 13–17](https://nnrivera.github.io/teaching/machinelearning_2026/): trees, random forests, AdaBoost and ensemble comparisons.
+- **Textbooks:** James et al., [*An Introduction to Statistical Learning with Applications in Python*](https://www.statlearning.com/), Chapter 8; Hastie, Tibshirani and Friedman, [*The Elements of Statistical Learning*](https://hastie.su.domains/ElemStatLearn/), Chapters 9, 10 and 15.
+- **Random forests:** [Breiman and Cutler's algorithm description](https://www.stat.berkeley.edu/~breiman/RandomForests/cc_home.htm).
+- **Gradient boosting:** Friedman (2001), [*Greedy Function Approximation: A Gradient Boosting Machine*](https://doi.org/10.1214/aos/1013203451).
+- **Implementations:** scikit-learn's [tree guide](https://scikit-learn.org/stable/modules/tree.html) and [ensemble guide](https://scikit-learn.org/stable/modules/ensemble.html).
+
+### Reproduce the numerical illustrations
+
+- Download [the Python script](computer_code/lecture4_figures.py); it requires **NumPy, Matplotlib and scikit-learn**.
+- Run it separately to generate the figures and the stored boosting predictions.
+- Every dataset is simulated with a fixed seed; no external data download is required.
+- The HTML displays fixed images and browser-based controls. It requires **no Python or R server**.
+- The interactive regression example and its static figure use the same fitted model.
+
+::: {.notes}
+Initial figures generated with scikit-learn 1.9.0. Versions can change details
+of tree tie-breaking; the stored figures and demo data remain fixed until
+the script is rerun. The script uses paths relative to its own file, so it
+can be run from the project root or another working directory.
+:::

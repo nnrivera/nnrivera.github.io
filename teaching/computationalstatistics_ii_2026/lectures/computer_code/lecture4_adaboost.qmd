@@ -1,0 +1,27 @@
+```pseudocode
+#| html-line-number: true
+#| html-indent-lines: true
+\begin{algorithm}
+\caption{Binary AdaBoost (unshrunk coefficients)}
+\begin{algorithmic}
+\Require Labels in \{ -1,+1 \}, M rounds, a weighted classifier
+\State Set every observation weight to 1/n and initialise the score to zero.
+\For{m = 1 to M}
+  \State Fit a classifier to minimise weighted misclassification error.
+  \State Compute its weighted error epsilon.
+  \If{epsilon is zero}
+    \Return This perfect classifier
+  \EndIf
+  \If{epsilon is at least 1/2}
+    \State Flip its signs and recompute epsilon if this improves the error.
+    \State Stop if no error strictly below 1/2 is available.
+  \EndIf
+  \State Set alpha to half the log of (1 - epsilon) / epsilon.
+  \State Add alpha times this classifier to the score.
+  \State Multiply each weight by exp(-alpha times label times prediction).
+  \State Normalise the weights to sum to one.
+\EndFor
+\Return The sign of the accumulated score (fix a convention at zero)
+\end{algorithmic}
+\end{algorithm}
+```

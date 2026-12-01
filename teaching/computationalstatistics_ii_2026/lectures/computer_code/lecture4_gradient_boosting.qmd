@@ -1,0 +1,19 @@
+```pseudocode
+#| html-line-number: true
+#| html-indent-lines: true
+\begin{algorithm}
+\caption{Gradient tree boosting with leafwise line searches}
+\begin{algorithmic}
+\Require Differentiable loss, M rounds, learning rate between zero and one
+\State Initialise the score by the best constant for the training loss.
+\For{m = 1 to M}
+  \State Compute negative loss derivatives at the current training scores.
+  \State Fit a small regression tree to these pseudo-responses by least squares.
+  \State Keep its leaf regions; in each leaf minimise the original loss over a constant correction.
+  \State Add the leaf corrections, multiplied by the learning rate, to the score.
+  \State Record validation loss and retain the best stopping point.
+\EndFor
+\Return The score at the selected validation round
+\end{algorithmic}
+\end{algorithm}
+```

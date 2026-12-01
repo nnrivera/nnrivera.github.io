@@ -1,0 +1,17 @@
+```pseudocode
+#| html-line-number: true
+#| html-indent-lines: true
+\begin{algorithm}
+\caption{Grow a binary regression tree (CART)}
+\begin{algorithmic}
+\Require Training indices I at a node; depth and leaf-size limits
+\If{a stopping rule applies, or no admissible split exists}
+  \Return A leaf predicting the mean response in I
+\EndIf
+\State Search features and thresholds; minimise the sum of child RSS values.
+\State Send indices to the left or right child using the selected split.
+\State Recursively grow both children with the same rules.
+\Return The split and its two fitted subtrees
+\end{algorithmic}
+\end{algorithm}
+```

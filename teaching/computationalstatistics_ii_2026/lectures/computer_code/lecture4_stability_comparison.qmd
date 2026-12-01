@@ -1,0 +1,116 @@
+```{ojs}
+//| echo: false
+
+lecture4StabilityComparison = {
+  const data=lecture4StabilityComparisonData, observations=lecture4InstabilityData;
+  const blue='#0f4494',red='#be2832',purple='#7d3c98',ink='#232754';
+  const colours=[blue,red], [xmin,xmax,ymin,ymax]=observations.bounds;
+  const root=html`<div class="lecture4-stability-comparison" data-mask="0">
+    <style>
+      .lecture4-stability-comparison {max-width:1500px;margin:12px auto 0;color:#232754;font-family:inherit;}
+      .lecture4-stability-comparison .comparison-controls {display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 18px;border:1px solid #d9e2f0;border-radius:12px;background:linear-gradient(110deg,#eef4fc,#faf6fc);font-size:20px;}
+      .lecture4-stability-comparison .comparison-buttons {display:flex;align-items:center;gap:8px;}
+      .lecture4-stability-comparison .comparison-count {font-size:29px;font-weight:700;font-variant-numeric:tabular-nums;}
+      .lecture4-stability-comparison .comparison-toggle {font:inherit;font-weight:700;cursor:pointer;width:32px;height:32px;border:1px solid #b7c6dd;border-radius:50%;background:white;color:#0f4494;padding:0;}
+      .lecture4-stability-comparison .comparison-toggle[aria-pressed="true"] {color:white;background:#7d3c98;border-color:#7d3c98;}
+      .lecture4-stability-comparison .comparison-highlight {display:flex;align-items:center;gap:7px;color:#7d3c98;cursor:pointer;}
+      .lecture4-stability-comparison input {accent-color:#7d3c98;width:18px;height:18px;}
+      .lecture4-stability-comparison :focus-visible {outline:3px solid #009fe3;outline-offset:3px;}
+      .lecture4-stability-comparison .comparison-scene {display:block;width:100%;height:auto;margin-top:16px;}
+      .lecture4-stability-comparison .comparison-flip {cursor:pointer;}
+      .lecture4-stability-comparison .comparison-flip:hover > circle:first-child {stroke-width:3;}
+      .lecture4-stability-comparison .comparison-point {transition:fill 180ms;}
+      .lecture4-stability-comparison .comparison-legend {display:flex;justify-content:center;align-items:center;gap:26px;font-size:19px;}
+      .lecture4-stability-comparison .comparison-caption {font-size:18px;color:#64748b;text-align:center;margin:10px 0 0;}
+      @media (prefers-reduced-motion:reduce) {.lecture4-stability-comparison .comparison-point {transition:none;}}
+    </style>
+    <div class="comparison-controls">
+      <span><strong class="comparison-count">0 / 150</strong> labels changed</span>
+      <div class="comparison-buttons"><span>Toggle a circled label:</span></div>
+      <label class="comparison-highlight"><input type="checkbox" checked> Highlight changes</label>
+    </div>
+    <svg class="comparison-scene" viewBox="0 0 1460 485" role="group" aria-label="CART, squared-exponential kernel classification and a neural network with one fully connected sigmoid hidden layer, fitted to the same observations and label flips.">
+      <defs><pattern id="lecture4-comparison-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#7d3c98" fill-opacity=".08"/><line x1="0" x2="0" y1="0" y2="8" stroke="#7d3c98" stroke-opacity=".4" stroke-width="2"/></pattern></defs>
+    </svg>
+    <div class="comparison-legend">
+      <span style="color:#0f4494">● Class 0</span><span style="color:#be2832">● Class 1</span>
+      <span style="color:#64748b">┄ Original boundary</span><span style="color:#7d3c98">▨ Changed region</span>
+    </div>
+    <p class="comparison-caption">Change is measured against each model’s original fit on the same uniform grid.</p>
+  </div>`;
+  const scene=root.querySelector('.comparison-scene');
+  let mask=0;
+  function svg(parent,tag,attributes={},text) {
+    const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
+    if(text!==undefined)element.textContent=text;
+    parent.append(element);return element;
+  }
+  const models=[
+    {id:'cart',title:'CART',description:'Gini · depth ≤ 4 · leaf size ≥ 3',settings:'Greedy recursive splits'},
+    {id:'kernel',title:'Kernel ridge classification',description:'Squared exponential · ℓ = 0.50',settings:'Ridge penalty λ = 0.01 · threshold at 0'},
+    {id:'neural',title:'Neural network',description:'2 → 16 sigmoid units → 1 sigmoid',settings:'Cross-entropy · L² penalty α = 0.03'},
+  ];
+  const panes=models.map((model,index)=>{
+    const left=48+index*480,top=83,w=410,h=270;
+    const group=svg(scene,'g',{'data-model':model.id});
+    svg(group,'text',{x:left+w/2,y:30,'text-anchor':'middle',fill:ink,'font-size':25,'font-weight':650},model.title);
+    svg(group,'text',{x:left+w/2,y:57,'text-anchor':'middle',fill:'#526078','font-size':18},model.description);
+    const px=x=>left+(x-xmin)*w/(xmax-xmin),py=y=>top+h-(y-ymin)*h/(ymax-ymin);
+    svg(group,'rect',{x:left,y:top,width:w,height:h,fill:'#e6edf7',stroke:'#cfdae9'});
+    const curves=svg(group,'g',{transform:`translate(${left},${top}) scale(${w/1000},${h/1000})`});
+    const region=svg(curves,'path',{class:'comparison-region',fill:'#f8e8eb','fill-rule':'evenodd'});
+    for(const x of [-1,0,1,2]) {
+      svg(group,'line',{x1:px(x),x2:px(x),y1:top,y2:top+h,stroke:'#c8d3e2','stroke-opacity':.4,'stroke-dasharray':'2 5'});
+      svg(group,'text',{x:px(x),y:top+h+23,'text-anchor':'middle',fill:'#64748b','font-size':16},x);
+    }
+    for(const y of [-1,0,1])svg(group,'text',{x:left-10,y:py(y)+5,'text-anchor':'end',fill:'#64748b','font-size':16},y);
+    svg(group,'text',{x:left+w+9,y:top+h+23,fill:ink,'font-size':18},'x₁');
+    svg(group,'text',{x:left-31,y:top+8,fill:ink,'font-size':18},'x₂');
+    const differences=svg(group,'g');
+    const difference=svg(differences,'path',{class:'comparison-difference',fill:'url(#lecture4-comparison-hatch)','fill-rule':'evenodd'});
+    const boundary=svg(curves,'path',{class:'comparison-boundary',fill:'none',stroke:ink,'stroke-width':2,'vector-effect':'non-scaling-stroke'});
+    const baseline=svg(curves,'path',{d:data.states[0].models[model.id].boundary,fill:'none',stroke:'#64748b','stroke-width':1.5,'stroke-dasharray':'5 4','vector-effect':'non-scaling-stroke',opacity:.8});
+    const dots=observations.points.map((point,i)=>svg(group,'circle',{cx:px(point[0]),cy:py(point[1]),r:3.6,fill:colours[point[2]],stroke:'white','stroke-width':.6,class:'comparison-point','data-observation':i}));
+    const flips=observations.changed.map((i,bit)=>{
+      const point=observations.points[i],cx=px(point[0]),cy=py(point[1]);
+      const marker=svg(group,'g',{class:'comparison-flip',role:'button',tabindex:0,'data-flip':bit,'aria-pressed':'false','aria-label':`Toggle observation ${i+1}, numbered ${bit+1}`});
+      svg(marker,'circle',{cx,cy,r:9,fill:'white','fill-opacity':.08,stroke:purple,'stroke-width':1.6});
+      svg(marker,'circle',{cx:cx+10,cy:cy-12,r:8,fill:'white',stroke:purple,'stroke-width':.8});
+      svg(marker,'text',{x:cx+10,y:cy-8.5,fill:purple,'text-anchor':'middle','font-size':11,'font-weight':700,'pointer-events':'none'},bit+1);
+      marker.addEventListener('click',()=>update(mask^(1<<bit)));
+      marker.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();update(mask^(1<<bit));}});
+      return marker;
+    });
+    const rate=svg(group,'text',{x:left+w/2,y:414,'text-anchor':'middle',fill:purple,'font-size':31,'font-weight':700,class:'comparison-rate'},'0.0%');
+    svg(group,'text',{x:left+w/2,y:440,'text-anchor':'middle',fill:'#526078','font-size':18},'of the plotted grid changes class');
+    svg(group,'text',{x:left+w/2,y:475,'text-anchor':'middle',fill:'#526078','font-size':17},model.settings);
+    return {model,group,region,boundary,baseline,difference,differences,dots,flips,rate,left,top,w,h};
+  });
+  const buttons=observations.changed.map((i,bit)=>{
+    const button=document.createElement('button');button.type='button';button.className='comparison-toggle';button.textContent=bit+1;
+    button.dataset.flip=bit;button.setAttribute('aria-label',`Toggle observation ${i+1}, numbered ${bit+1}`);
+    button.addEventListener('click',()=>update(mask^(1<<bit)));root.querySelector('.comparison-buttons').append(button);return button;
+  });
+  function update(next) {
+    mask=next;root.dataset.mask=mask;
+    const count=observations.changed.filter((_,bit)=>mask&(1<<bit)).length;
+    root.querySelector('.comparison-count').textContent=`${count} / ${observations.points.length}`;
+    buttons.forEach((button,bit)=>button.setAttribute('aria-pressed',!!(mask&(1<<bit))));
+    for(const pane of panes) {
+      const fit=data.states[mask].models[pane.model.id];
+      pane.region.setAttribute('d',fit.region);pane.boundary.setAttribute('d',fit.boundary);
+      pane.difference.setAttribute('d',fit.difference);
+      pane.difference.setAttribute('transform',`translate(${pane.left},${pane.top}) scale(${pane.w/1000},${pane.h/1000})`);
+      pane.baseline.style.display=mask?'':'none';
+      pane.group.dataset.disagreement=fit.disagreement;pane.rate.textContent=`≈ ${(100*fit.disagreement).toFixed(1)}%`;
+      pane.dots.forEach((dot,i)=>{const bit=observations.changed.indexOf(i),flipped=bit>=0&&(mask&(1<<bit));dot.setAttribute('fill',colours[observations.points[i][2]^(flipped?1:0)]);});
+      pane.flips.forEach((marker,bit)=>{marker.setAttribute('aria-pressed',!!(mask&(1<<bit)));marker.querySelector('circle').setAttribute('stroke-dasharray',mask&(1<<bit)?'':'3 3');});
+    }
+  }
+  root.querySelector('.comparison-highlight input').addEventListener('change',event=>panes.forEach(pane=>pane.differences.style.display=event.target.checked?'':'none'));
+  root.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')event.stopPropagation();});
+  update(0);
+  return root;
+}
+```

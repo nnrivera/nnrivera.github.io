@@ -1,9 +1,8 @@
 function Meta(meta)
-  -- Quarto merges the selected format's title-layout option into metadata.
+  -- Quarto merges the selected format's theme options into this metadata.
+  -- Configure them under format: theme-uv-revealjs:, alongside course/venue/logos.
   local layout = meta['title-layout'] and pandoc.utils.stringify(meta['title-layout']) or 'lecture'
-  if layout ~= 'lecture' and layout ~= 'talk' then
-    error('title-layout: choose lecture or talk.')
-  end
+  assert(layout == 'lecture' or layout == 'talk', 'title-layout: choose lecture or talk.')
   meta['uv-talk-title'] = layout == 'talk'
   -- The meta shortcode cannot display a list. Keep a plain author list for
   -- the default footer, independently of the title page's affiliations.

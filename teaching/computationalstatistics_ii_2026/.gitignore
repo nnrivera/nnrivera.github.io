@@ -66,6 +66,7 @@ venv/
 /work/
 /lecture_*_minimal.zip
 /quarto-uv-template.zip
+/quarto-uv-template/
 
 # Editor recovery files and operating-system metadata
 *.swp
